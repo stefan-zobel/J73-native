@@ -17,6 +17,7 @@
 #include "sema/machine.h"
 #include "sema/model.h"
 #include "sema/overlays.h"
+#include "sema/preset_overlaps.h"
 #include "sema/parameters.h"
 #include "sema/statements.h"
 
@@ -53,6 +54,7 @@ public:
     Layout layout;
     Parameters parameters;
     Overlays overlays;
+    PresetOverlaps presetOverlaps;
     Directives directives;
     /// Whether the formula being bound is the operand of a fixed conversion (5.1.3).
     bool inFixedConversion = false;

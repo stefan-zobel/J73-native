@@ -597,6 +597,9 @@ void Declarations::table(const decl::Table* d, Scope* s, const Ctx& ctx) {
     a.layout.table(shape, d->span);
     if (entryPreset != nullptr) {
         sym->presetValue = tablePreset(entryPreset, shape, s);
+        if (ctx.block == nullptr) {
+            a.presetOverlaps.data(sym);
+        }
     }
     for (TableItemSymbol* item : shape->items) {
         if (item->table == sym && item->node != nullptr && item->node->preset != nullptr) {
@@ -1249,6 +1252,9 @@ void Declarations::block(const decl::Block* d, Scope* s, const Ctx& ctx) {
         } else {
             sym->presetValue = blockPreset(d->preset->options, shape->contents(), s);
         }
+    }
+    if (ctx.block == nullptr) {
+        a.presetOverlaps.data(sym);
     }
 }
 

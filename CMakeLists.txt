@@ -49,6 +49,7 @@ add_library(j73front STATIC
   src/sema/declarations.cpp
   src/sema/layout.cpp
   src/sema/overlays.cpp
+  src/sema/preset_overlaps.cpp
   src/sema/parameters.cpp
   src/sema/statements.cpp
   src/sema/formulas.cpp

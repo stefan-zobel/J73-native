@@ -74,7 +74,7 @@ ctest --preset win-gcc
 The build makes the compiler `j73n` and, next to it, the run-time library `libj73rt.a` with its
 header `j73rt.h`.
 
-`ctest` runs the unit test of the exact numbers. The comparisons with J73-jvm need Python 3 and
+`ctest` runs the unit test of the exact numbers and checks some options of the command line. The comparisons with J73-jvm need Python 3 and
 the repository of J73-jvm next to this one (`../J73-jvm`):
 
 ```

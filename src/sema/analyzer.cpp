@@ -144,6 +144,7 @@ Analyzer::Analyzer(const Machine& mach, CompoolSource compools, std::shared_ptr<
       layout(*this),
       parameters(*this),
       overlays(*this),
+      presetOverlaps(*this),
       directives(*this),
       compools_(std::move(compools)),
       shared_(std::move(shared)) {}
@@ -751,6 +752,7 @@ void Analyzer::finish() {
     }
     directives.check();
     overlays.checkOverlaps();
+    presetOverlaps.check();
 }
 
 bool Analyzer::reachesInline(SubroutineSymbol* from, SubroutineSymbol* target, std::set<SubroutineSymbol*>& seen) {

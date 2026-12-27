@@ -27,6 +27,7 @@ void Overlays::overlay(const decl::Overlay* d, Scope* s, const Declarations::Ctx
         block->scope = s;
     } else {
         s->overlays.push_back(d);
+        a.presetOverlaps.overlay(d, s);
     }
     if (block != nullptr) {
         long long w = words(d->expression, s);
