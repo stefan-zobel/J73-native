@@ -22,6 +22,16 @@ These are the implementation parameters of the profile `j73-64` of
 under that profile: the same program gives the same output, the same run-time error messages and
 the same exit status.
 
+## Installing
+
+The [releases](https://github.com/stefan-zobel/J73-native/releases/latest) have an archive for each
+system; unpack it anywhere and call `bin/j73n`, or put the directory `bin` on the search path.
+
+- **Linux** (`j73-native-VERSION-linux-x64.tar.gz`): needs glibc 2.38 or later and the GCC of the
+  system with its C++ library, for example `sudo apt install g++`.
+- **Windows** (`j73-native-VERSION-windows-x64.zip`): nothing else is needed. The archive has a small
+  GCC of its own, which `j73n` finds by itself.
+
 ## Using
 
 ```
@@ -51,8 +61,8 @@ once and does not depend on these options.
 
 The bus library J73BUS and how a device is written are described in [`docs/bus.md`](docs/bus.md).
 
-`j73n` calls the C compiler `gcc`; the option `--cc` or the environment variable `J73_CC` names
-another one. The programs are built with debugging information that refers to the J73 source, so
+`j73n` calls the GCC that comes with the release for Windows, and otherwise the `gcc` of the search
+path; the option `--cc` of `compile` or the environment variable `J73_CC` names another C compiler. The programs are built with debugging information that refers to the J73 source, so
 a debugger stops at J73 lines:
 
 ```
@@ -74,8 +84,11 @@ ctest --preset win-gcc
 The build makes the compiler `j73n` and, next to it, the run-time library `libj73rt.a` with its
 header `j73rt.h`.
 
-`ctest` runs the unit test of the exact numbers and checks some options of the command line. The comparisons with J73-jvm need Python 3 and
-the repository of J73-jvm next to this one (`../J73-jvm`):
+`tools/release.py` packs the archive of a release from a finished build.
+
+`ctest` runs the unit test of the exact numbers and checks some options of the command line. The
+comparisons with J73-jvm need Python 3 and the repository of J73-jvm next to this one
+(`../J73-jvm`):
 
 ```
 python tools/compare_frontend.py --check --j73n build/win-gcc/j73n.exe    # needs Java for the first run
@@ -87,3 +100,5 @@ python tools/exact.py --j73n build/win-gcc/j73n.exe --seeds 1-200         # rand
 ## License
 
 Apache License 2.0, see [`LICENSE`](LICENSE). The compools in `lib/` are those of J73-jvm.
+The GCC in the release for Windows is a separate program under its own licenses, see
+[`packaging/gcc-notice.txt`](packaging/gcc-notice.txt).
