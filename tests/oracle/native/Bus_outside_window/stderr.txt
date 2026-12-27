@@ -1,0 +1,1 @@
+run-time error at src.jov:9:51: BUSFRAME: the device BROKEN failed: word 4 is outside the window of 4 words

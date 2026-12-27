@@ -1,0 +1,26 @@
+START !COMPOOL ('J73IO');
+PROGRAM FIXEDCONSTANTS;
+BEGIN
+  "A constant preset with a value of another fixed type has the fraction bits of its own type
+   (2.1.1.3), like a variable that the value is assigned to."
+  CONSTANT ITEM K1 A 1,6 = -0.1346;
+  CONSTANT ITEM K2 A 6,14 = K1;
+  CONSTANT ITEM K3 A 6,14 = K2 * 4;
+  CONSTANT ITEM KR A,R 6,14 = K1;
+  CONSTANT ITEM KZ A,Z 6,14 = K1;
+  ITEM V1 A 1,6 = -0.1346;
+  ITEM V2 A 6,14;
+  ITEM V3 A 6,14;
+  ITEM VR A,R 6,14;
+  ITEM VZ A,Z 6,14;
+  V2 = V1;
+  V3 = V2 * 4;
+  VR = V1;
+  VZ = V1;
+  PUTF(SYSOUT, (* F 53 *)(V2), 30, 18); PUTF(SYSOUT, (* F 53 *)(K2), 30, 18); ENDREC(SYSOUT);
+  PUTF(SYSOUT, (* F 53 *)(V3), 30, 18); PUTF(SYSOUT, (* F 53 *)(K3), 30, 18); ENDREC(SYSOUT);
+  PUTF(SYSOUT, (* F 53 *)(K2 * 4), 30, 18); ENDREC(SYSOUT);
+  PUTB(SYSOUT, K2 = V2, 1, 0); PUTB(SYSOUT, K3 = V3, 1, 0);
+  PUTB(SYSOUT, KR = VR, 1, 0); PUTB(SYSOUT, KZ = VZ, 1, 0); ENDREC(SYSOUT);
+END
+TERM

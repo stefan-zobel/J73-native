@@ -1,0 +1,55 @@
+START !COMPOOL ('J73IO');
+PROGRAM EXTERNALS;
+BEGIN
+  "Names of another module (2.5): data, procedures as actual parameters, an ABORT statement in
+   another module, and the address of external data."
+  REF ITEM TICKS S 15;
+  REF ITEM STEP S 15;
+  REF PROC TICK;
+    BEGIN
+    END
+  REF PROC GIVEUP;
+    BEGIN
+    END
+  REF PROC HERE P;
+    BEGIN
+    END
+  ITEM OK B 1;
+
+  TICKS = 100;
+  TICK;
+  SHOW('ticks', TICKS);
+  STEP = 10;
+  TIMES(3, TICK);
+  SHOW('ticks', TICKS);
+  OK = HERE = LOC(TICKS);
+  IF OK;
+    SHOW('same', 1);
+  ELSE
+    SHOW('other', 0);
+  TIMES(2, GIVEUP) ABORT GAVEUP;
+  SHOW('missed', 0);
+GAVEUP:
+  SHOW('gave up', TICKS);
+
+  PROC SHOW(TXT, VAL);
+    BEGIN
+    ITEM TXT C 8;
+    ITEM VAL S 15;
+    PUTA(SYSOUT, TXT, 0);
+    PUTX(SYSOUT, 1);
+    PUTI(SYSOUT, VAL, 0);
+    ENDREC(SYSOUT);
+    END
+
+  PROC TIMES(NN, WHAT);
+    BEGIN
+    ITEM NN S 15;
+    PROC WHAT;
+      BEGIN
+      END
+    FOR I : 1 BY 1 WHILE I <= NN;
+      WHAT;
+    END
+END
+TERM

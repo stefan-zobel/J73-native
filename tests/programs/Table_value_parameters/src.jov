@@ -1,0 +1,170 @@
+START !COMPOOL ('J73IO');
+PROGRAM TABPARAMS;
+BEGIN
+  "Tables bound by value, value-result and result (3.3): the formal table is an object of its
+   own. The actual parameter of a table bound by value keeps its value; an output table
+   receives the value of the formal table on return."
+  TYPE VEC TABLE (1:4) S 15;
+  TABLE DATA VEC = 4, 3, 2, 1;
+  TABLE COPY VEC;
+  TABLE WIDE (1:2, 1:4) S 15 = 1, 2, 3, 4, 5, 6, 7, 8;
+  TABLE PAIRS (1:3);
+    BEGIN
+    ITEM LEFT S 15;
+    ITEM RIGHT C 3;
+    END
+  TABLE TIGHT (1:9) T 6 U 5 = 1, 2, 3, 4, 5, 6, 7, 8, 9;
+  ITEM TOTAL S 31;
+
+  "by value: the changes stay in the procedure"
+  TOTAL = SUMUP(DATA);
+  PUTI(SYSOUT, TOTAL, 0);
+  SHOW(DATA);
+
+  "value-result: DATA is the input and the output"
+  DOUBLE(: DATA);
+  SHOW(DATA);
+
+  "result: COPY is only assigned"
+  REVERSED(DATA : COPY);
+  SHOW(COPY);
+
+  "the same table as input by value and as output"
+  REVERSED(COPY : COPY);
+  SHOW(COPY);
+
+  "a formal table with a * dimension, bound by value"
+  PUTI(SYSOUT, STARSUM(DATA), 0);
+  PUTX(SYSOUT, 1);
+  PUTI(SYSOUT, TIGHTSUM(TIGHT), 0);
+  PUTX(SYSOUT, 1);
+  PUTI(SYSOUT, TIGHT(9), 0);
+  SHOW(DATA);
+
+  "recursion: every invocation has its own table"
+  PUTI(SYSOUT, DEPTH(DATA, 3), 0);
+  SHOW(DATA);
+
+  LEFT(1) = 1;
+  RIGHT(1) = 'one';
+  LEFT(2) = 2;
+  RIGHT(2) = 'two';
+  LEFT(3) = 3;
+  RIGHT(3) = 'tri';
+  ROTATE(: PAIRS);
+  FOR I : 1 BY 1 WHILE I <= 3;
+    BEGIN
+    PUTI(SYSOUT, LEFT(I), 2);
+    PUTX(SYSOUT, 1);
+    PUTA(SYSOUT, RIGHT(I), 3);
+    END
+  ENDREC(SYSOUT);
+
+  PACKED(: TIGHT);
+  FOR I : 1 BY 1 WHILE I <= 9;
+    PUTI(SYSOUT, TIGHT(I), 3);
+  ENDREC(SYSOUT);
+
+  PROC SUMUP(BYVAL TT) S 31;
+    BEGIN
+    TABLE TT VEC;
+    ITEM SS S 31;
+    SS = 0;
+    FOR I : 1 BY 1 WHILE I <= 4;
+      BEGIN
+      SS = SS + TT(I);
+      TT(I) = 0;
+      END
+    SUMUP = SS;
+    END
+
+  PROC DOUBLE(: BYVAL TT);
+    BEGIN
+    TABLE TT VEC;
+    FOR I : 1 BY 1 WHILE I <= 4;
+      TT(I) = TT(I) * 2;
+    "the actual parameter has not changed yet"
+    PUTI(SYSOUT, DATA(1), 0);
+    END
+
+  PROC REVERSED(BYVAL SOURCE : BYRES TARGET);
+    BEGIN
+    TABLE SOURCE VEC;
+    TABLE TARGET VEC;
+    FOR I : 1 BY 1 WHILE I <= 4;
+      TARGET(I) = SOURCE(5 - I);
+    END
+
+  PROC STARSUM(BYVAL TT) S 31;
+    BEGIN
+    TABLE TT (*) S 15;
+    ITEM SS S 31;
+    SS = 0;
+    FOR I : 0 BY 1 WHILE I <= UBOUND(TT, 0);
+      BEGIN
+      SS = SS + TT(I);
+      TT(I) = -1;
+      END
+    STARSUM = SS;
+    END
+
+  PROC TIGHTSUM(BYVAL TT) S 31;
+    BEGIN
+    TABLE TT (1:9) T 6 U 5;
+    ITEM SS S 31;
+    SS = 0;
+    FOR I : 1 BY 1 WHILE I <= 9;
+      SS = SS + TT(I);
+    TT(9) = 0;
+    TIGHTSUM = SS;
+    END
+
+  PROC DEPTH REC (BYVAL TT, LEVEL) S 31;
+    BEGIN
+    TABLE TT VEC;
+    ITEM LEVEL S 15;
+    ITEM BELOW S 31;
+    TT(LEVEL) = TT(LEVEL) + 100;
+    BELOW = 0;
+    IF LEVEL > 1;
+      BELOW = DEPTH(TT, LEVEL - 1);
+    DEPTH = BELOW + TT(1) + TT(2) + TT(3) + TT(4);
+    END
+
+  PROC ROTATE(: BYVAL PP);
+    BEGIN
+    TABLE PP (1:3);
+      BEGIN
+      ITEM PL S 15;
+      ITEM PR C 3;
+      END
+    TABLE HOLD (1:1);
+      BEGIN
+      ITEM HL S 15;
+      ITEM HR C 3;
+      END
+    HOLD(1) = PP(1);
+    PP(1) = PP(2);
+    PP(2) = PP(3);
+    PP(3) = HOLD(1);
+    END
+
+  PROC PACKED(: BYVAL TT);
+    BEGIN
+    TABLE TT (1:9) T 6 U 5;
+    FOR I : 1 BY 1 WHILE I <= 9;
+      TT(I) = TT(I) + 20;
+    END
+
+  PROC SHOW(TT);
+    BEGIN
+    TABLE TT VEC;
+    FOR I : 1 BY 1 WHILE I <= 4;
+      BEGIN
+      PUTX(SYSOUT, 1);
+      PUTI(SYSOUT, TT(I), 0);
+      END
+    ENDREC(SYSOUT);
+    END
+END
+TERM

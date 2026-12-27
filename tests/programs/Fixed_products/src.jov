@@ -1,0 +1,63 @@
+START !COMPOOL ('J73IO');
+PROGRAM FIXEDPRODUCTS;
+BEGIN
+  "Fixed formulas whose exact value needs more than 63 bits before it is rounded or checked
+   (5.1.3, 7.0): the result of an operator is exact, and a conversion or a store rounds it once."
+  ITEM XX A 10,22 = 1000.7654321;
+  ITEM YY A 5,10 = -31.4150390625;
+  ITEM ZZ A 20,12 = 1000000.25;
+  ITEM SMALL A 0,20 = 0.000001;
+  ITEM LOW A 3,59 = -8.0;
+  ITEM WIDE A 15,32;
+  ITEM ROUND A,R 15,32;
+  ITEM OUT A 21,3;
+  ITEM KK S 40;
+  ITEM FF F 53;
+  TABLE PACKED (0:1) D;
+    BEGIN
+    ITEM PA A 15,32;
+    ITEM PR A,R 15,32;
+    END
+
+  "a product as the operand of a conversion"
+  SHOW((* F 53 *)((* A 15,7 *)(XX * YY)));
+  SHOW((* F 53 *)((* A,R 15,7 *)(XX * YY)));
+  SHOW((* F 53 *)((* A,Z 15,7 *)(XX * YY)));
+  KK = (* S 40 *)(XX * YY);
+  PUTI(SYSOUT, KK, 12);
+  KK = (* S,R 40 *)(XX * YY);
+  PUTI(SYSOUT, KK, 12);
+  ENDREC(SYSOUT);
+  FF = (* F 53 *)(XX * YY);
+  SHOW(FF);
+  SHOW((* F 53 *)((* F 24 *)(XX * YY)));
+
+  "a product that is stored"
+  WIDE = XX * YY;
+  ROUND = XX * YY;
+  PA(1) = XX * YY;
+  PR(1) = XX * YY;
+  SHOW((* F 53 *)(WIDE));
+  SHOW((* F 53 *)(ROUND));
+  SHOW((* F 53 *)(PA(1)));
+  SHOW((* F 53 *)(PR(1)));
+
+  "sums, a small factor, and the lowest value of a type"
+  OUT = (* A 21,3 *)(ZZ + ZZ);
+  SHOW((* F 53 *)(OUT));
+  OUT = (* A 21,3 *)(ZZ - (* A 20,30 *)(SMALL));
+  SHOW((* F 53 *)(OUT));
+  SHOW((* F 53 *)((* A 20,40 *)(ZZ * SMALL)));
+  SHOW((* F 53 *)((* A 4,10 *)(LOW - (* A 3,2 *)(7.5))));
+
+  "a sum beyond the range of its type: the message names the type"
+  ZZ = ZZ + ZZ;
+
+  PROC SHOW(VV);
+    BEGIN
+    ITEM VV F 53;
+    PUTF(SYSOUT, VV, 28, 14);
+    ENDREC(SYSOUT);
+    END
+END
+TERM

@@ -1,0 +1,17 @@
+START !COMPOOL ('J73IO');
+PROGRAM ZEROS;
+BEGIN
+  "results that are zero because an operand is (5.1.2)"
+  ITEM ZZ F 53 = 0.0;
+  ITEM YY F 53 = 2.0;
+  ITEM NN S = 0;
+  IF ZZ ** YY = 0.0;
+    NN = NN + 1;
+  IF ARCTAN2(ZZ, YY) = 0.0;
+    NN = NN + 1;
+  IF EXP((* F 53 *)(-700.0)) > 0.0;
+    NN = NN + 1;
+  PUTI(SYSOUT, NN, 2);
+  ENDREC(SYSOUT);
+END
+TERM

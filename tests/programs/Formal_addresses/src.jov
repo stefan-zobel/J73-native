@@ -1,0 +1,85 @@
+START !COMPOOL ('J73IO');
+PROGRAM FORMADDR;
+BEGIN
+  "LOC applied to a formal parameter that is bound by reference (3.3, 6.3.1): the address is
+   that of the actual parameter, also when the actual parameter is itself a formal parameter of
+   the calling procedure. LOC is never applied to DATA, ONE and WIDE by name; a pointer reaches
+   them only through the formal parameters. An actual parameter of another type goes through a
+   temporary, which has an address too."
+  TYPE CELL S 15;
+  TABLE DATA (1:3) CELL = 1, 2, 3;
+  ITEM ONE CELL = 40;
+  ITEM WIDE S 31 = 7;
+
+  OUTER(: DATA);
+  FOR I : 1 BY 1 WHILE I <= 3;
+    SHOW('DATA', DATA(I));
+  RAISE(: ONE);
+  SHOW('ONE', ONE);
+  DEEPER(: WIDE);
+  SHOW('WIDE', WIDE);
+  SHOW('TOTAL(DATA)', TOTAL(DATA));
+
+  PROC OUTER(: TA);
+    BEGIN
+    TABLE TA (1:3) CELL;
+    INNER(: TA);
+    TA(1) = TA(1) + 1;
+    END
+
+  PROC INNER(: TB);
+    BEGIN
+    TABLE TB (1:3) CELL;
+    ITEM PC P CELL;
+    PC = (* P CELL *)(LOC(TB(2)));
+    @ PC = 20;
+    PC = (* P CELL *)(NEXT(PC, 1));
+    @ PC = 30;
+    IF LOC(TB) = LOC(TB(1));
+      SHOW('  DATA(3) during INNER', DATA(3));
+    END
+
+  PROC RAISE(: BYREF RX);
+    BEGIN
+    ITEM RX CELL;
+    DEEPER(: RX);
+    SHOW('  ONE during RAISE', ONE);
+    END
+
+  PROC DEEPER(: BYREF RY);
+    BEGIN
+    ITEM RY CELL;
+    ITEM PY P CELL;
+    PY = LOC(RY);
+    @ PY = @ PY + 2;
+    SHOW('  ONE during DEEPER', ONE);
+    SHOW('  WIDE during DEEPER', WIDE);
+    END
+
+  PROC TOTAL(TC) S 15;
+    BEGIN
+    TABLE TC (1:3) CELL;
+    ITEM PT P CELL;
+    ITEM SUM S 15;
+    SUM = 0;
+    PT = (* P CELL *)(LOC(TC));
+    FOR I : 1 BY 1 WHILE I <= 3;
+      BEGIN
+      SUM = SUM + @ PT;
+      IF I < 3;
+        PT = (* P CELL *)(NEXT(PT, 1));
+      END
+    TOTAL = SUM;
+    END
+
+  PROC SHOW(WHAT, VV);
+    BEGIN
+    ITEM WHAT C 30;
+    ITEM VV S 31;
+    PUTA(SYSOUT, WHAT, 0);
+    PUTA(SYSOUT, ' = ', 3);
+    PUTI(SYSOUT, VV, 0);
+    ENDREC(SYSOUT);
+    END
+END
+TERM

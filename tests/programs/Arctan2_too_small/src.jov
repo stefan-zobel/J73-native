@@ -1,0 +1,14 @@
+START !COMPOOL ('J73IO');
+PROGRAM TINY;
+BEGIN
+  "the angle is not zero but too small for F 53: the program stops (5.1.2)"
+  ITEM D1 F 53;
+  ITEM XX F 53 = 1.0E-200;
+  ITEM YY F 53 = 1.0E200;
+  PUTA(SYSOUT, 'BEFORE', 0);
+  ENDREC(SYSOUT);
+  D1 = ARCTAN2(XX, YY);
+  PUTA(SYSOUT, 'AFTER', 0);
+  ENDREC(SYSOUT);
+END
+TERM

@@ -1,0 +1,114 @@
+START !COMPOOL ('J73IO');
+PROGRAM TABASSIGN;
+BEGIN
+  "Assignment of tables and of table entries as a whole (4.1): ordinary, tight and parallel
+   tables, entries with several items, several targets, and a source that is also a target."
+  TABLE AA (1:5) S 15 = 1, 2, 3, 4, 5;
+  TABLE BB (1:5) S 15;
+  TABLE CC (1:5) S 15;
+  TABLE GRID (1:2, 1:3) S 15 = 11, 12, 13, 21, 22, 23;
+  TABLE GRID2 (1:2, 1:3) S 15;
+  TABLE TIGHT1 (0:20) T 5 U 4 = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5;
+  TABLE TIGHT2 (0:20) T 5 U 4;
+  TABLE REC1 (1:3);
+    BEGIN
+    ITEM NAME1 C 5;
+    ITEM SIZE1 S 31;
+    ITEM FLAG1 B 3;
+    END
+  TABLE REC2 (1:3);
+    BEGIN
+    ITEM NAME2 C 5;
+    ITEM SIZE2 S 31;
+    ITEM FLAG2 B 3;
+    END
+  TABLE PAR1 (1:4) PARALLEL;
+    BEGIN
+    ITEM PX1 S 15;
+    ITEM PY1 F;
+    END
+  TABLE PAR2 (1:4) PARALLEL;
+    BEGIN
+    ITEM PX2 S 15;
+    ITEM PY2 F;
+    END
+  ITEM KK S 15;
+
+  BB = AA;
+  AA(3) = 30;
+  CC, AA = BB;
+  SHOW5(AA);
+  SHOW5(BB);
+  SHOW5(CC);
+
+  GRID2 = GRID;
+  GRID(2, 2) = 0;
+  FOR I : 1 BY 1 WHILE I <= 2;
+    FOR J : 1 BY 1 WHILE J <= 3;
+      BEGIN
+      PUTX(SYSOUT, 1);
+      PUTI(SYSOUT, GRID2(I, J), 0);
+      END
+  ENDREC(SYSOUT);
+
+  TIGHT2 = TIGHT1;
+  TIGHT1(20) = 9;
+  FOR I : 0 BY 1 WHILE I <= 20;
+    BEGIN
+    PUTX(SYSOUT, 1);
+    PUTI(SYSOUT, TIGHT2(I), 0);
+    END
+  ENDREC(SYSOUT);
+
+  NAME1(1) = 'alpha';
+  SIZE1(1) = 100000;
+  FLAG1(1) = 3B'5';
+  NAME1(2) = 'beta';
+  SIZE1(2) = -7;
+  FLAG1(2) = 3B'2';
+  NAME1(3) = 'gamma';
+  SIZE1(3) = 3;
+  FLAG1(3) = 3B'7';
+  REC2 = REC1;
+  KK = 1;
+  REC2(KK) = REC1(KK + 2);
+  REC1(2) = REC1(1);
+  "the entries move up by one: each source is read before its target is stored"
+  FOR I : 1 BY 1 WHILE I <= 3;
+    BEGIN
+    PUTA(SYSOUT, NAME2(I), 6);
+    PUTI(SYSOUT, SIZE2(I), 8);
+    PUTX(SYSOUT, 1);
+    PUTB(SYSOUT, FLAG2(I), 1, 3);
+    PUTX(SYSOUT, 2);
+    PUTA(SYSOUT, NAME1(I), 6);
+    PUTI(SYSOUT, SIZE1(I), 8);
+    ENDREC(SYSOUT);
+    END
+
+  FOR I : 1 BY 1 WHILE I <= 4;
+    BEGIN
+    PX1(I) = I * 10;
+    PY1(I) = (* F *)(I) / 4.0;
+    END
+  PAR2 = PAR1;
+  PX1(1) = 0;
+  FOR I : 1 BY 1 WHILE I <= 4;
+    BEGIN
+    PUTI(SYSOUT, PX2(I), 4);
+    PUTF(SYSOUT, PY2(I), 6, 2);
+    END
+  ENDREC(SYSOUT);
+
+  PROC SHOW5(TT);
+    BEGIN
+    TABLE TT (1:5) S 15;
+    FOR I : 1 BY 1 WHILE I <= 5;
+      BEGIN
+      PUTX(SYSOUT, 1);
+      PUTI(SYSOUT, TT(I), 0);
+      END
+    ENDREC(SYSOUT);
+    END
+END
+TERM

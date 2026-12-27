@@ -1,0 +1,14 @@
+START !COMPOOL ('J73IO');
+PROGRAM TINY;
+BEGIN
+  "EXP is never zero: a result too small for F 53 stops the program (5.1.2)"
+  ITEM D1 F 53;
+  ITEM XX F 53 = 1.0E-200;
+  ITEM YY F 53 = -800.0;
+  PUTA(SYSOUT, 'BEFORE', 0);
+  ENDREC(SYSOUT);
+  D1 = EXP(YY);
+  PUTA(SYSOUT, 'AFTER', 0);
+  ENDREC(SYSOUT);
+END
+TERM

@@ -1,0 +1,45 @@
+START !COMPOOL ('J73IO');
+PROGRAM EXACT;
+BEGIN
+  "values that an independent exact calculation checked (5.1, 6.3.6, 7.0)"
+  ITEM F0 F 53 = 0.0;
+  ITEM F5 F 53 = -5.0;
+  ITEM S0 F 24 = 0.0;
+  ITEM S5 F 24 = -5.0;
+  ITEM BB F 53 = 1.0;
+  ITEM XX A 3,20 = 5.123;
+  ITEM YY A 10,-4 = 144.0;
+  ITEM ZZ A 3,60 = -6.5;
+  ITEM NN S 7 = -4;
+  ITEM LL S 63 = -81920;
+  "zero has no sign: ARCTAN2 tells a negative zero from zero"
+  PUTF(SYSOUT, ARCTAN2(-F0, F5), 8, 3);
+  PUTF(SYSOUT, ARCTAN2(F0 * F5, F5), 8, 3);
+  PUTF(SYSOUT, ARCTAN2(F0 / F5, F5), 8, 3);
+  PUTF(SYSOUT, ARCTAN2(ABS(-F0), F5), 8, 3);
+  PUTF(SYSOUT, ARCTAN2((-F0) ** 3, F5), 8, 3);
+  ENDREC(SYSOUT);
+  PUTF(SYSOUT, ARCTAN2(-S0, S5), 8, 3);
+  PUTF(SYSOUT, ARCTAN2(S0 * S5, S5), 8, 3);
+  PUTF(SYSOUT, ARCTAN2(S0 / S5, S5), 8, 3);
+  ENDREC(SYSOUT);
+  REP(BB) = SHIFTL((* B 64 *)(1B'1'), 63);
+  PUTF(SYSOUT, ARCTAN2(BB, F5), 8, 3);
+  ENDREC(SYSOUT);
+  "a product keeps its fraction bits up to its conversion"
+  PUTF(SYSOUT, (* F 53 *)(XX * YY), 20, 10);
+  PUTF(SYSOUT, (* F 53 *)(ABS(XX * YY)), 20, 10);
+  PUTF(SYSOUT, (* F 53 *)(-ABS(-(XX * YY))), 20, 10);
+  ENDREC(SYSOUT);
+  "the operand of a fixed conversion may exceed its own type"
+  PUTF(SYSOUT, (* F 53 *)((* A 8,20 *)(ZZ * NN)), 10, 3);
+  PUTF(SYSOUT, (* F 53 *)((* A 8,20 *)(ZZ + ZZ)), 10, 3);
+  PUTF(SYSOUT, (* F 53 *)((* A 8,20 *)(-ZZ - ZZ)), 10, 3);
+  ENDREC(SYSOUT);
+  "an integer in units of 2**18"
+  PUTF(SYSOUT, (* F 53 *)((* A,Z 81,-18 *)(LL)), 10, 0);
+  PUTF(SYSOUT, (* F 53 *)((* A,R 81,-18 *)(LL)), 10, 0);
+  PUTF(SYSOUT, (* F 53 *)((* A,T 81,-18 *)(LL)), 10, 0);
+  ENDREC(SYSOUT);
+END
+TERM

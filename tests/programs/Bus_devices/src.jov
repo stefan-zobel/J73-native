@@ -1,0 +1,79 @@
+START !COMPOOL ('J73IO');
+!COMPOOL ('J73BUS');
+PROGRAM BUSDEV;
+  BEGIN
+  "Devices written for the tests: a message format with fields at positions, a closed loop
+   with fixed values, and a device that is still open when the program stops."
+  TABLE MSG W 4;
+    BEGIN
+    ITEM TEMP S 63 POS(0,0);
+    ITEM GAIN A 7,8 POS(48,1);
+    ITEM FLAG B 1 POS(48,2);
+    ITEM MODE U 3 POS(49,2);
+    ITEM LOW U 4 POS(60,2);
+    ITEM CMD S 15 POS(48,3);
+    ITEM CMDHIGH S 47 POS(0,3);
+    END
+  TABLE TANK W 2;
+    BEGIN
+    ITEM VALVE A 0,15 POS(48,0);
+    ITEM LEVEL A 7,8 POS(48,1);
+    END
+  TYPE CTRL A 8,20;
+  ITEM RUNNING B 1 = TRUE;
+  ITEM FRAMES S 15 = 0;
+  ITEM ERR CTRL;
+  ITEM OUT CTRL;
+  IF BUSOPEN('SENSOR', ' ', LOC(MSG), 3) <> V(WINDOW);
+    STOP 1;
+  IF BUSOPEN('sensor', 'ANY', LOC(MSG), WORDSIZE(MSG)) <> V(NORM);
+    STOP 1;
+  PUTI(SYSOUT, TEMP, 0); PUTX(SYSOUT, 1);
+  PUTI(SYSOUT, (* S 15 *)(GAIN * 4), 0); PUTX(SYSOUT, 1);
+  PUTB(SYSOUT, FLAG, 1, 1); PUTX(SYSOUT, 1);
+  PUTI(SYSOUT, MODE, 0); PUTX(SYSOUT, 1);
+  PUTI(SYSOUT, LOW, 0);
+  ENDREC(SYSOUT);
+  CMD = -7;
+  BUSFRAME(: RUNNING);
+  PUTI(SYSOUT, TEMP, 0);
+  ENDREC(SYSOUT);
+  CMDHIGH = -1;
+  BUSFRAME(: RUNNING);
+  PUTI(SYSOUT, TEMP, 0);
+  ENDREC(SYSOUT);
+  BUSSHUT;
+  IF BUSOPEN('PLANT', 'FAST', LOC(TANK), WORDSIZE(TANK)) <> V(OPTION);
+    STOP 1;
+  IF BUSOPEN('PLANT', ' ', LOC(TANK), 1) <> V(WINDOW);
+    STOP 1;
+  IF BUSOPEN('PLANT', ' ', LOC(TANK), WORDSIZE(TANK)) <> V(NORM);
+    STOP 1;
+  VALVE = 0.0;
+  WHILE RUNNING;
+    BEGIN
+    BUSFRAME(: RUNNING);
+    FRAMES = FRAMES + 1;
+    ERR = 0.25 - LEVEL;
+    OUT = (* CTRL *)(4.0 * ERR);
+    IF OUT > 0.9375;
+      OUT = 0.9375;
+    IF OUT < 0.0;
+      OUT = 0.0;
+    VALVE = (* A 0,15 *)(OUT);
+    IF FRAMES MOD 5 = 0;
+      BEGIN
+      PUTI(SYSOUT, FRAMES, 3);
+      PUTF(SYSOUT, (* F 39 *)(LEVEL), 10, 5);
+      PUTF(SYSOUT, (* F 39 *)(VALVE), 10, 5);
+      ENDREC(SYSOUT);
+      END
+    END
+  BUSSHUT;
+  IF BUSOPEN('SENSOR', ' ', LOC(MSG), WORDSIZE(MSG)) <> V(NORM);
+    STOP 1;
+  PUTA(SYSOUT, 'stopping', 0);
+  ENDREC(SYSOUT);
+  STOP 3;
+  END
+TERM

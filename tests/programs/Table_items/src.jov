@@ -1,0 +1,143 @@
+START !COMPOOL ('J73IO');
+PROGRAM TABITEMS;
+BEGIN
+  "Tables of which the program uses the items: the values of every kind of item at the ends of
+   their ranges, presets, and next to them tables whose words the program can see."
+  TYPE COLOR STATUS (V(RED), V(GREEN), V(BLUE));
+  TABLE MIXED (1:4) = 200, -128, 65535, -32768, 1B'1', 'ab', V(BLUE), -1.5, 0.25,
+                      255, 127, 0, 32767, 1B'0', 'wxyz', V(GREEN), 1.75, -2.0;
+    BEGIN
+    ITEM UU U 8;
+    ITEM SS S 7;
+    ITEM VV U 16;
+    ITEM TT S 15;
+    ITEM BB B 1;
+    ITEM CC C 4;
+    ITEM CO COLOR;
+    ITEM FX A 3, 4;
+    ITEM FL F;
+    END
+  TABLE DENSE (0:19) T 5 U 5 = 31, 0, 30, 1, 29, 2, 28, 3;
+  TABLE NIBBLES (0:9) T 8;
+    BEGIN
+    ITEM HI B 4 = 10(4B'9');
+    ITEM LO S 3;
+    END
+  TABLE PAR (1:3) PARALLEL;
+    BEGIN
+    ITEM PA U 31 = 2147483647, 5, 6;
+    ITEM PB C 3 = 'one', 'two', 'six';
+    END
+  TABLE CUBE (1:2, 0:1, V(RED):V(BLUE)) S 10 = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12;
+  TABLE SEEN (0:2) S 63 = 7, 8, 9;
+  TABLE RAW (0:2) S 63 = -1, -2, -3;
+  ITEM KK S 15;
+  ITEM SUM S 31;
+
+  FOR I : 1 BY 1 WHILE I <= 4;
+    LINE(I);
+  UU(3) = 255;
+  SS(3) = -128;
+  VV(3) = 65535;
+  TT(3) = TT(1);
+  BB(3) = NOT BB(3);
+  CC(3) = 'toolong';
+  BYTE(CC(3), 1, 2) = '**';
+  CO(3) = NEXT(CO(2), 1);
+  FX(3) = FX(1) + FX(2);
+  FL(3) = FL(1) * 3.0;
+  LINE(3);
+
+  DENSE(19) = 31;
+  SUM = 0;
+  FOR I : 0 BY 1 WHILE I <= 19;
+    SUM = SUM * 2 + DENSE(I);
+  PUTI(SYSOUT, SUM, 0);
+  ENDREC(SYSOUT);
+
+  LO(9) = -4;
+  BIT(HI(8), 1, 2) = 2B'3';
+  FOR I : 7 BY 1 WHILE I <= 9;
+    BEGIN
+    PUTB(SYSOUT, HI(I), 1, 4);
+    PUTI(SYSOUT, LO(I), 4);
+    END
+  ENDREC(SYSOUT);
+
+  PA(2) = PA(1) - PA(3);
+  PB(3) = PB(1);
+  FOR I : 1 BY 1 WHILE I <= 3;
+    BEGIN
+    PUTI(SYSOUT, PA(I), 12);
+    PUTX(SYSOUT, 1);
+    PUTA(SYSOUT, PB(I), 3);
+    END
+  ENDREC(SYSOUT);
+
+  CUBE(2, 0, V(GREEN)) = -1000;
+  FOR I : 1 BY 1 WHILE I <= 2;
+    FOR J : 0 BY 1 WHILE J <= 1;
+      PUTI(SYSOUT, CUBE(I, J, V(GREEN)), 6);
+  ENDREC(SYSOUT);
+
+  "an entry bound by reference, and one seen as bits"
+  DOUBLE(: SEEN(1));
+  REP(RAW(2)) = REP(RAW(0));
+  PUTI(SYSOUT, SEEN(1), 6);
+  PUTI(SYSOUT, RAW(2), 6);
+  ENDREC(SYSOUT);
+
+  LOCALS(3);
+  LOCALS(2);
+
+  "a value beyond the range of its item, and an index beyond the table"
+  KK = 5;
+  LINE(KK);
+
+  PROC LINE(NN);
+    BEGIN
+    ITEM NN S 15;
+    PUTI(SYSOUT, UU(NN), 4);
+    PUTI(SYSOUT, SS(NN), 5);
+    PUTI(SYSOUT, VV(NN), 6);
+    PUTI(SYSOUT, TT(NN), 7);
+    PUTX(SYSOUT, 1);
+    PUTB(SYSOUT, BB(NN), 1, 1);
+    PUTX(SYSOUT, 1);
+    PUTA(SYSOUT, CC(NN), 5);
+    PUTI(SYSOUT, (* S 15 *)((* B 2 *)(CO(NN))), 2);
+    PUTF(SYSOUT, (* F *)(FX(NN)), 9, 4);
+    PUTF(SYSOUT, FL(NN), 9, 4);
+    ENDREC(SYSOUT);
+    END
+
+  PROC DOUBLE(: BYREF NN);
+    BEGIN
+    ITEM NN S 63;
+    NN = NN * 2;
+    END
+
+  "automatic tables: new ones for each invocation, one of them used by a nested subroutine"
+  PROC LOCALS REC (NN);
+    BEGIN
+    ITEM NN S 15;
+    TABLE OWN (1:3) U 7;
+    TABLE LENT (1:3) S 15;
+    FOR I : 1 BY 1 WHILE I <= 3;
+      BEGIN
+      OWN(I) = NN * I;
+      FILL(I);
+      END
+    IF NN > 1;
+      LOCALS(NN - 1);
+    PUTI(SYSOUT, OWN(1) + OWN(2) + OWN(3), 5);
+    PUTI(SYSOUT, LENT(1) + LENT(3), 5);
+    ENDREC(SYSOUT);
+    PROC FILL(II);
+      BEGIN
+      ITEM II S 15;
+      LENT(II) = NN * 100 + II;
+      END
+    END
+END
+TERM

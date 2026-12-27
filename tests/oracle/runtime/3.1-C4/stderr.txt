@@ -1,0 +1,2 @@
+3.1-C4.jov:11:7: warning: this call of COUNT within its own body is a recursive invocation, but COUNT is not declared REC (3.1)
+run-time error at 3.1-C4.jov:11:7: COUNT is invoked recursively, but it is not declared REC (3.1) [constraint 3.1/C3]

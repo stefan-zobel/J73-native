@@ -1,0 +1,29 @@
+LEVEL = 3
+HIST = 10
+HIST = 20
+HIST = 30
+tank-a
+RATE = 15
+LEVEL = 23
+HIST(3) = 23
+tank-b
+HALVES(1) = 18
+HALVES(2) = 171
+12FF
+NUM = 5
+SLOTS = 1
+SLOTS = 2
+SLOTS = 3
+abc
+LEFT = 7
+RIGHT = 9
+NUM of OTHER = 50
+SLOTS(2) of OTHER = 2
+RIGHT of OTHER = 90
+NUM of ONE = 5
+RIGHT of ONE = 9
+the same block
+NUM of OTHER doubled = 100
+SLOTS(3) of OTHER = 4
+SUMOF(ONE) = 27
+CHAIN(3) = 666

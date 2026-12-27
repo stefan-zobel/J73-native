@@ -1,0 +1,26 @@
+START !COMPOOL ('J73IO');
+PROGRAM UNHANDLED;
+BEGIN
+  "An ABORT statement while no call with an abort phrase is active: the effect of STOP (4.10).
+   The call with the abort phrase has ended when the second ABORT is executed."
+  FAIL ABORT CAUGHT;
+CAUGHT:
+  PUTA(SYSOUT, 'caught once', 0);
+  ENDREC(SYSOUT);
+  PUTA(SYSOUT, 'unfinished line', 0);
+  DEEPER(2);
+  PUTA(SYSOUT, 'not reached', 0);
+  ENDREC(SYSOUT);
+
+  PROC FAIL;
+    ABORT;
+
+  PROC DEEPER REC (NN);
+    BEGIN
+    ITEM NN S 15;
+    IF NN = 0;
+      FAIL;
+    DEEPER(NN - 1);
+    END
+END
+TERM

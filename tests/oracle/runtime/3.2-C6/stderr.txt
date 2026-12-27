@@ -1,0 +1,2 @@
+3.2-C6.jov:13:12: warning: this call of FF within its own body is a recursive invocation, but FF is not declared REC (3.2)
+run-time error at 3.2-C6.jov:13:7: FF is invoked recursively, but it is not declared REC (3.2) [constraint 3.2/C5]

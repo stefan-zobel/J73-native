@@ -1,0 +1,23 @@
+START !COMPOOL ('J73IO');
+PROGRAM TINY;
+BEGIN
+  "The bits of an infinity represent no value of a floating type: the conversion stops the program
+   (7.0). The bits of a denormalized number and of a negative zero are converted before."
+  ITEM BB B 64 = 4B'0000000000000001';
+  ITEM BS B 32 = 4B'C0400000';
+  ITEM GG F 53;
+  ITEM GS F 23;
+  GG = (* F 53 *)(BB);
+  PUTI(SYSOUT, (* S 31 *)(GG > 0.0), 3);
+  BB = 4B'8000000000000000';
+  GG = (* F 53 *)(BB);
+  PUTB(SYSOUT, REP(GG), 4, 0);
+  GS = (* F 23 *)(BS);
+  PUTF(SYSOUT, (* F 53 *)(GS), 10, 3);
+  ENDREC(SYSOUT);
+  BS = 4B'7F800000';
+  GS = (* F 23 *)(BS);
+  PUTA(SYSOUT, 'AFTER', 0);
+  ENDREC(SYSOUT);
+END
+TERM

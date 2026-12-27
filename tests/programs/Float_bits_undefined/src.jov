@@ -1,0 +1,33 @@
+START !COMPOOL ('J73IO');
+PROGRAM TINY;
+BEGIN
+  "An output parameter may be undefined when the subroutine is invoked (2.1): bits that are no
+   floating value do not stop the program"
+  ITEM BB B 64;
+  ITEM BS B 32;
+  ITEM FF F 53;
+  ITEM GS F 23;
+  TABLE TT (1:2);
+    ITEM TF F 53;
+  OVERLAY BB : FF;
+  OVERLAY BS : GS;
+  BB = 4B'7FF8000000000000';
+  BS = 4B'7FC00000';
+  SET(: FF, GS);
+  PUTF(SYSOUT, FF, 10, 3);
+  PUTF(SYSOUT, (* F 53 *)(GS), 10, 3);
+  ENDREC(SYSOUT);
+  REP(TF(2)) = 4B'FFF0000000000000';
+  REP(GS) = 4B'FF800000';
+  SET(: TF(2), GS);
+  PUTF(SYSOUT, TF(2), 10, 3);
+  ENDREC(SYSOUT);
+  PROC SET (: DD, SS);
+    BEGIN
+    ITEM DD F 53;
+    ITEM SS F 23;
+    DD = 1.5;
+    SS = 2.5;
+    END
+END
+TERM

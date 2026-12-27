@@ -1,0 +1,54 @@
+  GG during INCR = 6
+  TT(2) during INCR = 20
+  WIDE during INCR = 7
+  P2(1) during INCR = 0
+GG = 6
+  GG during INCR = 6
+  TT(2) during INCR = 21
+  WIDE during INCR = 7
+  P2(1) during INCR = 0
+TT(2) = 21
+  GG during INCR = 6
+  TT(2) during INCR = 21
+  WIDE during INCR = 7
+  P2(1) during INCR = 0
+RIGHT(1) = 4
+  formal in PEEK = 106
+  formal in PEEK = 107
+GG = 206
+  GG during INCR = 206
+  TT(2) during INCR = 21
+  WIDE during INCR = 7
+  P2(1) during INCR = 0
+WIDE = 8
+  GG during INCR = 206
+  TT(2) during INCR = 21
+  WIDE during INCR = 8
+  P2(1) during INCR = 30
+P2(1) = 31
+1.250
+  during CAPITAL: Hello
+Hello
+F0F
+blue = 1
+  GG during INCR = 207
+  TT(2) during INCR = 21
+  WIDE during INCR = 8
+  P2(1) during INCR = 31
+  GG during TWICE = 217
+GG = 217
+GG = 223
+  GG during INCR = 223
+  TT(2) during INCR = 21
+  WIDE during INCR = 8
+  P2(1) during INCR = 31
+  GG during INCR = 223
+  TT(2) during INCR = 21
+  WIDE during INCR = 8
+  P2(1) during INCR = 31
+  GG during INCR = 223
+  TT(2) during INCR = 21
+  WIDE during INCR = 8
+  P2(1) during INCR = 31
+  formal in PEEK = 1
+LOCALS = 13

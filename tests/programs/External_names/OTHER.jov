@@ -1,0 +1,15 @@
+START
+  "A procedure module (1.1). TICKS is declared with REF here and in the main program module and
+   defined in no module: one object for the program (2.5.2)."
+  REF ITEM TICKS S 15;
+  DEF ITEM STEP S 15 = 3;
+
+  DEF PROC TICK;
+    TICKS = TICKS + STEP;
+
+  DEF PROC GIVEUP;
+    ABORT;
+
+  DEF PROC HERE P;
+    HERE = LOC(TICKS);
+TERM

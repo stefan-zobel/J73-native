@@ -1,0 +1,102 @@
+START !COMPOOL ('J73IO');
+PROGRAM NAMES;
+BEGIN
+  "Statement names as parameters and GOTO statements to them (3.3, 4.7)."
+
+  "A statement name passed on through two invocations."
+  SEEK(3, FOUND);
+  SAY('not found', 0);
+  GOTO NEXT1;
+FOUND:
+  SAY('found', 0);
+NEXT1:
+
+  "Recursive invocations: each passes a statement of its own, and a GOTO leads to the
+   invocation that passed the statement name, not to the most recent one."
+  LADDER(4, BOTTOM, BOTTOM);
+  SAY('ladder returned', 0);
+BOTTOM:
+
+  "A statement name in a loop."
+  FOR I : 1 BY 1 WHILE I <= 4;
+    BEGIN
+    TEST(I, SKIP);
+    SAY('kept', I);
+  SKIP:
+    END
+
+  "A formal statement name passed on to a nested subroutine."
+  WRAP(DONE);
+  SAY('wrap returned', 0);
+DONE:
+  SAY('done', 0);
+
+  PROC SAY(TXT, VAL);
+    BEGIN
+    ITEM TXT C 16;
+    ITEM VAL S 15;
+    PUTA(SYSOUT, TXT, 0);
+    PUTX(SYSOUT, 1);
+    PUTI(SYSOUT, VAL, 0);
+    ENDREC(SYSOUT);
+    END
+
+  PROC SEEK(VAL, HIT);
+    BEGIN
+    ITEM VAL S 15;
+    LABEL HIT;
+    SECOND(VAL + 1, HIT);
+    SAY('first goes on', VAL);
+    END
+
+  PROC SECOND(VAL, HIT);
+    BEGIN
+    ITEM VAL S 15;
+    LABEL HIT;
+    IF VAL = 4;
+      GOTO HIT;
+    SAY('second goes on', VAL);
+    END
+
+  PROC LADDER REC (NN, UP, FAR);
+    BEGIN
+    ITEM NN S 15;
+    LABEL UP;
+    LABEL FAR;
+    IF NN = 0;
+      GOTO FAR;
+    IF NN = 2;
+      LADDER(NN - 1, HERE, HERE);
+    ELSE
+      LADDER(NN - 1, HERE, FAR);
+    SAY('returned to', NN);
+    RETURN;
+  HERE:
+    SAY('rung', NN);
+    IF NN = 2;
+      GOTO UP;
+    END
+
+  PROC TEST(VAL, OUT1);
+    BEGIN
+    ITEM VAL S 15;
+    LABEL OUT1;
+    IF VAL MOD 2 = 0;
+      GOTO OUT1;
+    END
+
+  PROC WRAP(OUT1);
+    BEGIN
+    LABEL OUT1;
+    INSIDE(OUT1);
+    SAY('inside returned', 0);
+
+    PROC INSIDE(OUT2);
+      BEGIN
+      LABEL OUT2;
+      SAY('inside', 0);
+      GOTO OUT2;
+      END
+    END
+END
+TERM

@@ -1,0 +1,2 @@
+SENSOR closed
+run-time error at src.jov:10:45: the index 4 is outside the bounds 0:3 of BUF (6.1) [constraint 6.1/C7]

@@ -1,0 +1,9 @@
+found 0
+rung 2
+rung 3
+returned to 4
+ladder returned 0
+kept 1
+kept 3
+inside 0
+done 0

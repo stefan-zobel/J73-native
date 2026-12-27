@@ -1,0 +1,10 @@
+START !COMPOOL ('J73IO');
+PROGRAM FIXEDNEGATION;
+BEGIN
+  "The lowest value of a fixed type has no counterpart: its negation leaves the range (5.1.3)."
+  ITEM LOW A 3,59 = -8.0;
+  PUTF(SYSOUT, (* F 53 *)(LOW), 12, 4);
+  ENDREC(SYSOUT);
+  LOW = -LOW;
+END
+TERM

@@ -1,0 +1,115 @@
+START !COMPOOL ('J73IO');
+PROGRAM PARALL;
+BEGIN
+  "Entries of parallel tables as a whole (4.1): their words lie apart (2.1.2.2). Assigned within a
+   table, to several targets, through pointers, in a formal table with * dimensions, to a table that
+   is a single entry, and bound by value and by value-result."
+  TYPE PARTS TABLE (1:4) PARALLEL;
+    BEGIN
+    ITEM NUM S 15;
+    ITEM REAL F;
+    ITEM CH C 2;
+    ITEM MASK B 9;
+    END
+  TABLE TT PARTS;
+  TABLE UU PARTS;
+  TABLE ONE;
+    BEGIN
+    ITEM ONUM S 15;
+    ITEM OREAL F;
+    ITEM OCH C 2;
+    ITEM OMASK B 9;
+    END
+  ITEM PT P PARTS;
+  ITEM PU P PARTS;
+  ITEM KK S 15 = 2;
+  PT = LOC(TT);
+  PU = LOC(UU);
+  FOR I : 1 BY 1 WHILE I <= 4;
+    BEGIN
+    NUM(I) @ PT = I;
+    REAL(I) @ PT = (* F *)(I) / 2.0;
+    MASK(I) @ PT = (* B 9 *)(I);
+    CH(I) @ PT = 'ab';
+    @PU(I) = @PT(I);
+    END
+  CH(3) @ PT = 'cc';
+  UU(1) = TT(KK + 1);
+  @PU(4), UU(KK) = TT(KK);
+  SHOW(UU);
+  ONE = UU(1);
+  ONUM = 77;
+  UU(3) = ONE;
+  SHOW(UU);
+  ROTATE(: UU);
+  SHOW(UU);
+  BYV(UU(2));
+  BYR(: UU(KK));
+  SHOW(UU);
+  PROC BYV(BYVAL FF);
+    BEGIN
+    TABLE FF;
+      BEGIN
+      ITEM FNUM S 15;
+      ITEM FREAL F;
+      ITEM FCH C 2;
+      ITEM FMASK B 9;
+      END
+    PUTI(SYSOUT, FNUM, 4);
+    PUTA(SYSOUT, FCH, 2);
+    ENDREC(SYSOUT);
+    END
+  PROC BYR(: BYVAL GG);
+    BEGIN
+    TABLE GG;
+      BEGIN
+      ITEM GNUM S 15;
+      ITEM GREAL F;
+      ITEM GCH C 2;
+      ITEM GMASK B 9;
+      END
+    GNUM = GNUM + 40;
+    GCH = 'gg';
+    END
+  PROC ROTATE(: RR);
+    BEGIN
+    TABLE RR (*) PARALLEL;
+      BEGIN
+      ITEM RNUM S 15;
+      ITEM RREAL F;
+      ITEM RCH C 2;
+      ITEM RMASK B 9;
+      END
+    TABLE KEEP;
+      BEGIN
+      ITEM KNUM S 15;
+      ITEM KREAL F;
+      ITEM KCH C 2;
+      ITEM KMASK B 9;
+      END
+    KEEP = RR(0);
+    FOR I : 0 BY 1 WHILE I < UBOUND(RR, 0);
+      RR(I) = RR(I + 1);
+    RR(UBOUND(RR, 0)) = KEEP;
+    END
+  PROC SHOW(SS);
+    BEGIN
+    TABLE SS (1:4) PARALLEL;
+      BEGIN
+      ITEM SNUM S 15;
+      ITEM SREAL F;
+      ITEM SCH C 2;
+      ITEM SMASK B 9;
+      END
+    FOR I : 1 BY 1 WHILE I <= 4;
+      BEGIN
+      PUTI(SYSOUT, SNUM(I), 4);
+      PUTF(SYSOUT, SREAL(I), 6, 1);
+      PUTA(SYSOUT, SCH(I), 3);
+      PUTB(SYSOUT, SMASK(I), 1, 9);
+      ENDREC(SYSOUT);
+      END
+    ENDREC(SYSOUT);
+    END
+END
+TERM

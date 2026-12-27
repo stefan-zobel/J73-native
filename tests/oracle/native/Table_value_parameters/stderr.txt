@@ -1,0 +1,4 @@
+src.jov:76:7: warning: a component of the formal input table TT is changed; 3.3 does not say whether this is allowed, an output parameter is portable (3.3)
+src.jov:106:7: warning: a component of the formal input table TT is changed; 3.3 does not say whether this is allowed, an output parameter is portable (3.3)
+src.jov:118:5: warning: a component of the formal input table TT is changed; 3.3 does not say whether this is allowed, an output parameter is portable (3.3)
+src.jov:127:5: warning: a component of the formal input table TT is changed; 3.3 does not say whether this is allowed, an output parameter is portable (3.3)

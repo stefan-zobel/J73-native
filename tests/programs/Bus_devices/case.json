@@ -1,0 +1,4 @@
+{
+ "exit_status": 3,
+ "devices": ["SENSOR", "BROKEN", "PLANT"]
+}

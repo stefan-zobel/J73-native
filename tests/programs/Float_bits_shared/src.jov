@@ -1,0 +1,20 @@
+START !COMPOOL ('J73IO');
+PROGRAM TINY;
+BEGIN
+  "Bits that are no floating value, stored through an item that shares them"
+  TABLE TT (1:2) W 2;
+    BEGIN
+    ITEM TB B 64 POS(0, 0);
+    ITEM TF F 53 POS(0, 0);
+    END
+  ITEM GG F 53;
+  TB(1) = 4B'4008000000000000';
+  GG = TF(1);
+  PUTF(SYSOUT, GG, 10, 3);
+  ENDREC(SYSOUT);
+  TB(1) = 4B'7FF0000000000000';
+  GG = TF(1);
+  PUTA(SYSOUT, 'AFTER', 0);
+  ENDREC(SYSOUT);
+END
+TERM

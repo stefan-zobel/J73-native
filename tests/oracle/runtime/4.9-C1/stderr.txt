@@ -1,0 +1,1 @@
+run-time error at 4.9-C1.jov:6:3: the value 300 of the STOP statement is outside MINSTOP .. MAXSTOP (0 .. 255) (4.9) [constraint 4.9/C1]

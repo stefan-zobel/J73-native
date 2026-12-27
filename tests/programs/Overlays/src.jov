@@ -1,0 +1,115 @@
+START !COMPOOL ('J73IO');
+PROGRAM OVERLAYS;
+BEGIN
+  "Overlay-declarations (2.6): several views of the same words, overlay-strings with several
+   names, spacers and groups, presets of overlaid data (2.1.6), an absolute address in the lower
+   and in the upper half of the storage, an overlay of static data in a procedure and one of
+   automatic data in a reentrant procedure."
+  ITEM WORD B 64;
+  TABLE OCTETS (0:7) T 8 U 8;
+  OVERLAY WORD : OCTETS;
+
+  ITEM AA S 15 = 3;
+  ITEM BB S 15 = 4;
+  TABLE BOTH (1:2) S 15;
+  OVERLAY AA, BB : BOTH;
+
+  TABLE HEAD (1:2) S 15 = 1, 2;
+  ITEM TAIL S 15 = 9;
+  TABLE WHOLE (1:4) S 15;
+  OVERLAY WHOLE : HEAD, W 1, TAIL;
+
+  ITEM G1 S 15;
+  ITEM G2 S 15;
+  ITEM G3 S 15;
+  TABLE GROUPED (1:3) S 15 = 100, 200, 300;
+  OVERLAY GROUPED : G1, (G2 : G3);
+
+  ITEM LOW1 S 15 = 77;
+  TABLE LOWT (1:2) S 15 = 5, 6;
+  OVERLAY POS(8000) : LOW1, LOWT;
+  ITEM HIGH1 S 15 = 88;
+  OVERLAY POS(400000000) : HIGH1;
+  ITEM LOOSE S 15 = 1;
+  ITEM PF P;
+
+  "Two views of one word"
+  WORD = 4B'0102030405060708';
+  FOR I : 0 BY 1 WHILE I <= 7;
+    SHOW('OCTETS', OCTETS(I));
+  OCTETS(7) = 255;
+  PUTB(SYSOUT, WORD, 4, 0);
+  ENDREC(SYSOUT);
+
+  "Two items under one table"
+  SHOW('BOTH(1)', BOTH(1));
+  SHOW('BOTH(2)', BOTH(2));
+  BOTH(2) = 40;
+  SHOW('BB', BB);
+
+  "A spacer"
+  FOR I : 1 BY 1 WHILE I <= 4;
+    SHOW('WHOLE', WHOLE(I));
+  WHOLE(3) = 33;
+  WHOLE(4) = 44;
+  SHOW('TAIL', TAIL);
+
+  "A group: G2 and G3 share the second word"
+  SHOW('G1', G1);
+  SHOW('G2', G2);
+  SHOW('G3', G3);
+  G3 = 222;
+  SHOW('GROUPED(2)', GROUPED(2));
+
+  "Absolute addresses: the address is the value of LOC"
+  SHOW('LOC(LOW1)', (* S 31 *)(LOC(LOW1)));
+  SHOW('LOC(LOWT)', (* S 31 *)(LOC(LOWT)));
+  SHOW('LOC(HIGH1)', (* S 31 *)(LOC(HIGH1)));
+  SHOW('LOW1', LOW1);
+  SHOW('LOWT(2)', LOWT(2));
+  SHOW('HIGH1', HIGH1);
+  PF = LOC(LOOSE);
+  IF (* S 31 *)(PF) < 8000 OR (* S 31 *)(PF) >= 8024;
+    SHOW('LOOSE outside the region', LOOSE);
+
+  "Static data in a procedure keeps its value; automatic data lies below the absolute overlay"
+  SHOW('COUNTED', COUNTED);
+  SHOW('COUNTED', COUNTED);
+  SHOW('MIX(3)', MIX(3));
+
+  PROC COUNTED S 15;
+    BEGIN
+    ITEM CALLS STATIC S 15 = 10;
+    TABLE VIEW STATIC (1:1) S 15;
+    OVERLAY CALLS : VIEW;
+    VIEW(1) = VIEW(1) + 1;
+    COUNTED = CALLS;
+    END
+
+  PROC MIX REC (NN) S 15;
+    BEGIN
+    ITEM NN S 15;
+    ITEM MINE S 15;
+    TABLE VIEW (1:1) S 15;
+    OVERLAY MINE : VIEW;
+    ITEM BELOW S 15;
+    MINE = NN * 7;
+    BELOW = 0;
+    IF NN > 1;
+      BELOW = MIX(NN - 1);
+    IF (* S 31 *)(LOC(MINE)) >= 400000000;
+      BELOW = -1000;
+    MIX = BELOW + VIEW(1);
+    END
+
+  PROC SHOW(WHAT, VV);
+    BEGIN
+    ITEM WHAT C 30;
+    ITEM VV S 31;
+    PUTA(SYSOUT, WHAT, 0);
+    PUTA(SYSOUT, ' = ', 3);
+    PUTI(SYSOUT, VV, 0);
+    ENDREC(SYSOUT);
+    END
+END
+TERM

@@ -1,0 +1,149 @@
+START !COMPOOL ('J73IO');
+PROGRAM BLOCKS;
+BEGIN
+  "Blocks (2.1.4): components with presets, a block within a block, an overlay-declaration in a
+   block (2.6), blocks declared with a block type and their presets (2.1.6), the assignment of
+   blocks (4.1), blocks as parameters (3.3), and an automatic block in a reentrant procedure."
+  TYPE SHAPE BLOCK
+    BEGIN
+    ITEM NUM S 15;
+    TABLE SLOTS (1:3) S 15;
+    ITEM TAG C 3;
+    BLOCK PART;
+      BEGIN
+      ITEM LEFT U 8;
+      ITEM RIGHT U 8;
+      END
+    END
+  TYPE PSHAPE P SHAPE;
+
+  BLOCK STATE;
+    BEGIN
+    ITEM LEVEL S 15 = 3;
+    TABLE HIST (1:3) S 15 = 10, 20, 30;
+    ITEM NAME C 6 = 'tank-a';
+    BLOCK INNER;
+      BEGIN
+      ITEM FLAG B 1 = TRUE;
+      ITEM RATE S 15 = 15;
+      END
+    ITEM BITS B 16;
+    TABLE HALVES (1:2) T 8 U 8;
+    OVERLAY BITS : HALVES;
+    END
+  BLOCK ONE SHAPE = 5, (1, 2, 3), 'abc', (7, 9);
+  BLOCK OTHER SHAPE;
+  ITEM PS P SHAPE;
+
+  "Components with presets"
+  SHOW('LEVEL', LEVEL);
+  FOR I : 1 BY 1 WHILE I <= 3;
+    SHOW('HIST', HIST(I));
+  PUTA(SYSOUT, NAME, 0);
+  ENDREC(SYSOUT);
+  IF FLAG;
+    SHOW('RATE', RATE);
+
+  "Assignments to components, and the overlay within the block"
+  LEVEL = LEVEL + HIST(2);
+  HIST(3) = LEVEL;
+  BYTE(NAME, 5, 1) = 'b';
+  SHOW('LEVEL', LEVEL);
+  SHOW('HIST(3)', HIST(3));
+  PUTA(SYSOUT, NAME, 0);
+  ENDREC(SYSOUT);
+  BITS = 4B'12AB';
+  SHOW('HALVES(1)', HALVES(1));
+  SHOW('HALVES(2)', HALVES(2));
+  HALVES(2) = 255;
+  PUTB(SYSOUT, BITS, 4, 4);
+  ENDREC(SYSOUT);
+
+  "A block of a block type: its components are reached through a pointer"
+  PS = (* P SHAPE *)(LOC(ONE));
+  SHOW('NUM', NUM @ PS);
+  FOR I : 1 BY 1 WHILE I <= 3;
+    SHOW('SLOTS', SLOTS(I) @ PS);
+  PUTA(SYSOUT, TAG @ PS, 0);
+  ENDREC(SYSOUT);
+  SHOW('LEFT', LEFT @ PS);
+  SHOW('RIGHT', RIGHT @ PS);
+
+  "The assignment of a block copies it"
+  OTHER = ONE;
+  PS = (* P SHAPE *)(LOC(OTHER));
+  NUM @ PS = 50;
+  RIGHT @ PS = 90;
+  SHOW('NUM of OTHER', NUM @ PS);
+  SHOW('SLOTS(2) of OTHER', SLOTS(2) @ PS);
+  SHOW('RIGHT of OTHER', RIGHT @ PS);
+  PS = (* P SHAPE *)(LOC(ONE));
+  SHOW('NUM of ONE', NUM @ PS);
+  SHOW('RIGHT of ONE', RIGHT @ PS);
+
+  "A block as a parameter is bound by reference"
+  DOUBLE(: OTHER);
+  PS = (* P SHAPE *)(LOC(OTHER));
+  SHOW('NUM of OTHER doubled', NUM @ PS);
+  SHOW('SLOTS(3) of OTHER', SLOTS(3) @ PS);
+  SHOW('SUMOF(ONE)', SUMOF(ONE));
+
+  "An automatic block: every invocation has its own"
+  SHOW('CHAIN(3)', CHAIN(3));
+
+  PROC DOUBLE(: BB);
+    BEGIN
+    BLOCK BB SHAPE;
+    ITEM PB P SHAPE;
+    PB = (* P SHAPE *)(LOC(BB));
+    NUM @ PB = NUM @ PB * 2;
+    SLOTS(3) @ PB = SLOTS(3) @ PB + SLOTS(1) @ PB;
+    IF LOC(BB) = LOC(OTHER);
+      PUTA(SYSOUT, 'the same block', 0);
+    ELSE
+      PUTA(SYSOUT, 'another block', 0);
+    ENDREC(SYSOUT);
+    END
+
+  PROC SUMOF(BB) S 15;
+    BEGIN
+    BLOCK BB SHAPE;
+    ITEM PB P SHAPE;
+    PB = (* P SHAPE *)(LOC(BB));
+    SUMOF = NUM @ PB + SLOTS(1) @ PB + SLOTS(2) @ PB + SLOTS(3) @ PB + LEFT @ PB + RIGHT @ PB;
+    END
+
+  PROC CHAIN REC (NN) S 15;
+    BEGIN
+    ITEM NN S 15;
+    ITEM BELOW S 15;
+    BLOCK MINE;
+      BEGIN
+      ITEM DEPTH S 15;
+      TABLE MARKS (1:2) S 15;
+      END
+    DEPTH = NN;
+    MARKS(1) = NN * 10;
+    MARKS(2) = NN * 100;
+    BELOW = 0;
+    IF NN > 1;
+      BELOW = CHAIN(NN - 1);
+    CHAIN = BELOW + TOTAL;
+
+    PROC TOTAL S 15;
+      BEGIN
+      TOTAL = DEPTH + MARKS(1) + MARKS(2);
+      END
+    END
+
+  PROC SHOW(WHAT, VV);
+    BEGIN
+    ITEM WHAT C 30;
+    ITEM VV S 31;
+    PUTA(SYSOUT, WHAT, 0);
+    PUTA(SYSOUT, ' = ', 3);
+    PUTI(SYSOUT, VV, 0);
+    ENDREC(SYSOUT);
+    END
+END
+TERM

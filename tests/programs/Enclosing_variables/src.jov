@@ -1,0 +1,101 @@
+START !COMPOOL ('J73IO');
+PROGRAM ENCLOSING;
+BEGIN
+  "A nested subroutine uses the data of the subroutines around it (3.1): items, tables and
+   parameters, over two levels, through a call of a subroutine beside it, and in a recursive
+   subroutine, where it sees the data of the invocation that is active."
+  TABLE NUMS (1:4) S 15 = 5, 6, 7, 8;
+  ITEM ANSWER S 31;
+
+  OUTER(3, NUMS : ANSWER);
+  PUTA(SYSOUT, 'answer ', 7);
+  PUTI(SYSOUT, ANSWER, 0);
+  ENDREC(SYSOUT);
+  PUTI(SYSOUT, TOWER(4), 0);
+  ENDREC(SYSOUT);
+  PUTA(SYSOUT, LABELED('ab'), 0);
+  ENDREC(SYSOUT);
+
+  PROC OUTER(FACTOR, LIST : RESULT);
+    BEGIN
+    ITEM FACTOR S 15;
+    TABLE LIST (*) S 15;
+    ITEM RESULT S 31;
+    ITEM COUNTER S 15;
+    ITEM TITLE C 6;
+    TABLE SEEN (0:3) S 15;
+
+    COUNTER = 0;
+    TITLE = 'outer ';
+    RESULT = 0;
+    FOR I : 0 BY 1 WHILE I <= UBOUND(LIST, 0);
+      ADDONE(I);
+    REPORT;
+    FOR I : 0 BY 1 WHILE I <= 3;
+      BEGIN
+      PUTX(SYSOUT, 1);
+      PUTI(SYSOUT, SEEN(I), 0);
+      END
+    ENDREC(SYSOUT);
+
+    PROC ADDONE(INDEX);
+      BEGIN
+      ITEM INDEX S 15;
+      COUNTER = COUNTER + 1;
+      SEEN(INDEX) = SCALED(INDEX);
+      RESULT = RESULT + SEEN(INDEX);
+
+      PROC SCALED(KK) S 31;
+        BEGIN
+        ITEM KK S 15;
+        "two levels up: the parameters and an item of OUTER"
+        BYTE(TITLE, 5, 1) = '!';
+        SCALED = LIST(KK) * FACTOR + COUNTER;
+        END
+      END
+
+    PROC REPORT;
+      BEGIN
+      "REPORT uses nothing of OUTER itself but calls ADDONE, which does"
+      ADDONE(0);
+      PUTA(SYSOUT, TITLE, 6);
+      PUTI(SYSOUT, COUNTER, 3);
+      PUTI(SYSOUT, RESULT, 5);
+      ENDREC(SYSOUT);
+      END
+    END
+
+  PROC TOWER REC (LEVEL) S 31;
+    BEGIN
+    ITEM LEVEL S 15;
+    ITEM LOCAL S 31;
+    LOCAL = LEVEL * 10;
+    IF LEVEL > 1;
+      LOCAL = LOCAL + TOWER(LEVEL - 1);
+    "BUMP changes the item of this invocation, not that of another one"
+    BUMP;
+    TOWER = LOCAL;
+
+    PROC BUMP;
+      BEGIN
+      LOCAL = LOCAL + LEVEL;
+      END
+    END
+
+  PROC LABELED(TEXT) C 8;
+    BEGIN
+    ITEM TEXT C 2;
+    ITEM BUFFER C 8;
+    BUFFER = '<      >';
+    FILL(1);
+    FILL(4);
+    LABELED = BUFFER;
+
+    PROC FILL(PLACE);
+      BEGIN
+      ITEM PLACE S 15;
+      BYTE(BUFFER, PLACE, 2) = TEXT;
+      END
+    END
+END
+TERM

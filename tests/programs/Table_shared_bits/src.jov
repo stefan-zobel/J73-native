@@ -1,0 +1,19 @@
+START !COMPOOL ('J73IO');
+PROGRAM SHAREBITS;
+BEGIN
+  "Items of a specified table that occupy the same bits (2.1.2.4)."
+  TABLE SHARED (0:1) W 1;
+    BEGIN
+    ITEM WHOLE U 32 POS (0, 0);
+    ITEM HIGH U 16 POS (0, 0);
+    ITEM LOW U 16 POS (16, 0);
+    END
+  WHOLE(0) = 305419896;
+  LOW(1) = 1;
+  HIGH(1) = 2;
+  PUTI(SYSOUT, HIGH(0), 8);
+  PUTI(SYSOUT, LOW(0), 8);
+  PUTI(SYSOUT, WHOLE(1), 8);
+  ENDREC(SYSOUT);
+END
+TERM

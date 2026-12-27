@@ -1,0 +1,10 @@
+total 14
+sumsq 30
+count 6
+twice 42
+UPPER
+lower
+cell 12
+max 5
+fine 0
+aborted 0

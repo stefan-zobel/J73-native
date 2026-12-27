@@ -1,0 +1,178 @@
+START !COMPOOL ('J73IO');
+PROGRAM POINTERS;
+BEGIN
+  "Pointers (2.1.1.7): LOC of items, entries and tables (6.3.1), dereferences of item, table and
+   block types (6.1), NULL, comparisons, NEXT (6.3.2) and the conversions between pointers,
+   integers and bit strings (7.0). Addresses are compared or subtracted, never written."
+  TYPE CELL S 15;
+  TYPE NODE TABLE;
+    BEGIN
+    ITEM VAL S 15;
+    ITEM LINK P NODE;
+    END
+  TYPE PAIR TABLE (1:2) S 15;
+  TYPE RECORD BLOCK
+    BEGIN
+    ITEM NUM S 15;
+    TABLE SLOTS (0:2) S 15;
+    ITEM TAG C 3;
+    END
+  ITEM AA CELL = 11;
+  ITEM BB CELL = 22;
+  TABLE CELLS (1:4) CELL = 1, 2, 3, 4;
+  TABLE POOL (1:5) NODE;
+  TABLE TWO PAIR;
+  BLOCK REC1 RECORD;
+  BLOCK REC2 RECORD;
+  ITEM PC P CELL;
+  ITEM PN P NODE;
+  ITEM PP P PAIR;
+  ITEM PR P RECORD;
+  ITEM PU P;
+  ITEM DIFF S 31;
+  ITEM BX B 64;
+  ITEM TOTAL S 15;
+
+  "An item through a pointer"
+  PC = LOC(AA);
+  @ PC = @ PC + 1;
+  SHOW('AA', AA);
+  BUMP(PC);
+  SHOW('AA after BUMP', AA);
+
+  "Entries of a table, and NEXT: one entry is one word"
+  PC = (* P CELL *)(LOC(CELLS(2)));
+  @ PC = 20;
+  PC = (* P CELL *)(NEXT(PC, 1));
+  @ PC = 30;
+  PC = (* P CELL *)(NEXT(PC, -2));
+  @ PC = 10;
+  FOR I : 1 BY 1 WHILE I <= 4;
+    SHOW('CELLS', CELLS(I));
+
+  "NULL and comparisons"
+  PN = NULL;
+  IF PN = NULL;
+    SAY('PN is NULL');
+  IF LOC(AA) <> LOC(BB);
+    SAY('AA and BB differ');
+  IF LOC(CELLS(1)) = LOC(CELLS);
+    SAY('the first entry begins the table');
+  PU = LOC(BB);
+  IF PU = LOC(BB) AND PU <> NULL;
+    SAY('an untyped pointer');
+
+  "Conversions: the distance of two entries in locations, and a round trip"
+  DIFF = (* S 31 *)(LOC(CELLS(3))) - (* S 31 *)(LOC(CELLS(1)));
+  SHOW('locations between entries', DIFF);
+  BX = (* B 64 *)(LOC(BB));
+  PC = (* P CELL *)(BX);
+  @ PC = 23;
+  SHOW('BB', BB);
+  PC = (* P CELL *)((* S 31 *)(LOC(AA)));
+  SHOW('AA again', @ PC);
+
+  "A list in a table: the items of the table type are reached with @"
+  FOR I : 1 BY 1 WHILE I <= 5;
+    BEGIN
+    PN = LOC(POOL(I));
+    VAL @ PN = I * I;
+    IF I < 5;
+      LINK @ PN = LOC(POOL(I + 1));
+    ELSE
+      LINK @ PN = NULL;
+    END
+  TOTAL = 0;
+  PN = LOC(POOL(1));
+  WHILE PN <> NULL;
+    BEGIN
+    TOTAL = TOTAL + VAL @ PN;
+    PN = LINK @ PN;
+    END
+  SHOW('sum of the list', TOTAL);
+  PN = LASTNODE(LOC(POOL(1)));
+  SHOW('last node', VAL @ PN);
+
+  "A table type with dimensions and a block type"
+  PP = LOC(TWO);
+  @ PP (1) = 7;
+  @ PP (2) = 8;
+  SHOW('TWO(1)', @ PP (1));
+  SHOW('TWO(2)', @ PP (2));
+  PR = (* P RECORD *)(LOC(REC1));
+  NUM @ PR = 5;
+  SLOTS(0) @ PR = 6;
+  SLOTS(2) @ PR = 7;
+  TAG @ PR = 'abc';
+  REC2 = REC1;
+  PR = (* P RECORD *)(LOC(REC2));
+  SLOTS(2) @ PR = SLOTS(2) @ PR + 1;
+  SHOW('NUM of REC2', NUM @ PR);
+  SHOW('SLOTS(0) of REC2', SLOTS(0) @ PR);
+  SHOW('SLOTS(2) of REC2', SLOTS(2) @ PR);
+  PR = (* P RECORD *)(LOC(REC1));
+  SHOW('SLOTS(2) of REC1', SLOTS(2) @ PR);
+  PUTA(SYSOUT, TAG @ PR, 0);
+  ENDREC(SYSOUT);
+
+  "Automatic data: every invocation has its own"
+  SHOW('DEPTH(4)', DEPTH(4));
+
+  "Subroutines and statement names have addresses too"
+  IF LOC(BUMP) = LOC(BUMP) AND LOC(BUMP) <> LOC(SAY);
+    SAY('subroutines');
+  DONE:
+  IF LOC(DONE) <> NULL;
+    SAY('a statement name');
+
+  PROC BUMP(PX);
+    BEGIN
+    ITEM PX P CELL;
+    @ PX = @ PX + 100;
+    END
+
+  PROC LASTNODE(HEAD) P NODE;
+    BEGIN
+    ITEM HEAD P NODE;
+    ITEM CUR P NODE;
+    CUR = HEAD;
+    WHILE LINK @ CUR <> NULL;
+      CUR = LINK @ CUR;
+    LASTNODE = CUR;
+    END
+
+  PROC DEPTH REC (NN) S 15;
+    BEGIN
+    ITEM NN S 15;
+    ITEM MINE CELL;
+    ITEM PM P CELL;
+    ITEM INNER S 15;
+    MINE = NN;
+    PM = LOC(MINE);
+    DEPTH = 0;
+    IF NN > 0;
+      BEGIN
+      INNER = DEPTH(NN - 1);
+      IF @ PM = NN;
+        DEPTH = INNER + @ PM;
+      END
+    END
+
+  PROC SAY(WHAT);
+    BEGIN
+    ITEM WHAT C 40;
+    PUTA(SYSOUT, WHAT, 0);
+    ENDREC(SYSOUT);
+    END
+
+  PROC SHOW(WHAT, VV);
+    BEGIN
+    ITEM WHAT C 30;
+    ITEM VV S 31;
+    PUTA(SYSOUT, WHAT, 0);
+    PUTA(SYSOUT, ' = ', 3);
+    PUTI(SYSOUT, VV, 0);
+    ENDREC(SYSOUT);
+    END
+END
+TERM

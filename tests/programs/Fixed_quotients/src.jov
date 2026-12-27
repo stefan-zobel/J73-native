@@ -1,0 +1,51 @@
+START !COMPOOL ('J73IO');
+PROGRAM FIXEDQUOTIENTS;
+BEGIN
+  "Quotients of fixed constants and variables (5.1.3): the exact quotient is rounded or truncated
+   once. A product by 3 divided by 3 is the first factor again; written in decimal, it needs up to
+   61 places."
+  CONSTANT ITEM C1 A 1,61 = 0.1;
+  CONSTANT ITEM C2 A 1,61 = C1 + 0.001;
+  CONSTANT ITEM C3 A 1,61 = C2 + 0.001;
+  CONSTANT ITEM X1 A 1,61 = C1 * 3;
+  CONSTANT ITEM X2 A 1,61 = C2 * 3;
+  CONSTANT ITEM X3 A 1,61 = C3 * 3;
+  CONSTANT ITEM THREE A 2,0 = 3.0;
+  CONSTANT ITEM THIRD A 1,61 = X1 / 7;
+  CONSTANT ITEM DOWN A 1,61 = (* A 1,61 *)(X1 / (-THREE));
+  CONSTANT ITEM NEAR A 1,61 = (* A,R 1,61 *)(C1 / THREE);
+  CONSTANT ITEM ZERO A 1,61 = (* A,Z 1,61 *)(C1 / (-THREE));
+  ITEM V1 A 1,61 = 0.1;
+  ITEM VX A 1,61;
+  ITEM VT A 2,0 = 3.0;
+
+  CHECK(1, X1 / 3 = C1);
+  CHECK(2, X2 / 3 = C2);
+  CHECK(3, X3 / 3 = C3);
+  CHECK(4, (* A 1,61 *)(X1 / THREE) = C1);
+  CHECK(5, (* A 1,61 *)(X2 / THREE) = C2);
+  CHECK(6, (* A 1,61 *)(X3 / THREE) = C3);
+  CHECK(7, (* A,R 1,61 *)(X3 / THREE) = C3);
+  CHECK(8, (-X1) / 3 = -C1);
+  CHECK(9, DOWN = -C1);
+  "the constants equal the values computed at run time"
+  VX = V1 * 3;
+  CHECK(10, VX / 3 = C1);
+  CHECK(11, VX / 7 = THIRD);
+  CHECK(12, (* A 1,61 *)(VX / (-VT)) = DOWN);
+  CHECK(13, (* A,R 1,61 *)(V1 / VT) = NEAR);
+  CHECK(14, (* A,Z 1,61 *)(V1 / (-VT)) = ZERO);
+
+  PROC CHECK (NUMBER, OK);
+    BEGIN
+    ITEM NUMBER S 15;
+    ITEM OK B 1;
+    PUTI(SYSOUT, NUMBER, 0);
+    IF OK;
+      PUTA(SYSOUT, ' OK', 0);
+    ELSE
+      PUTA(SYSOUT, ' WRONG', 0);
+    ENDREC(SYSOUT);
+    END
+END
+TERM

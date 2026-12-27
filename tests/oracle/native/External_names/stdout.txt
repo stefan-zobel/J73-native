@@ -1,0 +1,4 @@
+ticks 103
+ticks 133
+same 1
+gave up 133

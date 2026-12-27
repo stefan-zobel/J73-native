@@ -1,0 +1,25 @@
+AA = 12
+AA after BUMP = 112
+CELLS = 10
+CELLS = 20
+CELLS = 30
+CELLS = 4
+PN is NULL
+AA and BB differ
+the first entry begins the table
+an untyped pointer
+locations between entries = 16
+BB = 23
+AA again = 112
+sum of the list = 55
+last node = 25
+TWO(1) = 7
+TWO(2) = 8
+NUM of REC2 = 5
+SLOTS(0) of REC2 = 6
+SLOTS(2) of REC2 = 8
+SLOTS(2) of REC1 = 7
+abc
+DEPTH(4) = 10
+subroutines
+a statement name

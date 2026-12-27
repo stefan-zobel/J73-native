@@ -1,0 +1,198 @@
+START !COMPOOL ('J73IO');
+PROGRAM SUBPARMS;
+BEGIN
+  "Subroutines as parameters (3.3)."
+  TABLE NUMS (1:5) S 15 = 3, 1, 4, 1, 5;
+  ITEM TOTAL S 15 = 0;
+  ITEM CELL S 15 = 10;
+  ITEM WORD C 6;
+
+  "A procedure, called for each entry of a table."
+  EACH(NUMS, ADD);
+  SHOW('total', TOTAL);
+
+  "A nested procedure that uses data of the invocation that encloses it."
+  SHOW('sumsq', SUMSQ(4));
+  SHOW('count', COUNTER(3));
+
+  "A formal function passed on."
+  SHOW('twice', RELAY(DOUBLE, 21));
+
+  "Functions with a character result."
+  WORD = PICK(UPPER);
+  PUTA(SYSOUT, WORD, 0);
+  ENDREC(SYSOUT);
+  WORD = PICK(LOWER);
+  PUTA(SYSOUT, WORD, 0);
+  ENDREC(SYSOUT);
+
+  "A parameter bound by reference, and a table."
+  BUMPBY(INCR : CELL);
+  SHOW('cell', CELL);
+  SHOW('max', REDUCE(NUMS, LARGER));
+
+  "An ABORT statement in a subroutine that is called through a parameter."
+  TRY(QUIET);
+  TRY(FAILING);
+
+  PROC SHOW(TXT, VAL);
+    BEGIN
+    ITEM TXT C 8;
+    ITEM VAL S 15;
+    PUTA(SYSOUT, TXT, 0);
+    PUTX(SYSOUT, 1);
+    PUTI(SYSOUT, VAL, 0);
+    ENDREC(SYSOUT);
+    END
+
+  PROC EACH(TAB, ACT);
+    BEGIN
+    TABLE TAB (*) S 15;
+    PROC ACT(VV);
+      ITEM VV S 15;
+    FOR I : LBOUND(TAB, 0) BY 1 WHILE I <= UBOUND(TAB, 0);
+      ACT(TAB(I));
+    END
+
+  PROC ADD(VV);
+    BEGIN
+    ITEM VV S 15;
+    TOTAL = TOTAL + VV;
+    END
+
+  PROC SUMSQ(NN) S 15;
+    BEGIN
+    ITEM NN S 15;
+    ITEM ACC S 15;
+    ITEM KK S 15;
+    ACC = 0;
+    KK = 0;
+    TIMES(NN, STEP);
+    SUMSQ = ACC;
+
+    PROC STEP;
+      BEGIN
+      KK = KK + 1;
+      ACC = ACC + KK * KK;
+      END
+    END
+
+  PROC COUNTER REC (NN) S 15;
+    BEGIN
+    ITEM NN S 15;
+    ITEM HITS S 15;
+    HITS = 0;
+    IF NN > 0;
+      HITS = COUNTER(NN - 1);
+    TIMES(NN, HIT);
+    COUNTER = HITS;
+
+    PROC HIT;
+      HITS = HITS + 1;
+    END
+
+  PROC TIMES(NN, WHAT);
+    BEGIN
+    ITEM NN S 15;
+    PROC WHAT;
+      BEGIN
+      END
+    FOR I : 1 BY 1 WHILE I <= NN;
+      WHAT;
+    END
+
+  PROC RELAY(FN, ARG) S 15;
+    BEGIN
+    PROC FN(VV) S 15;
+      ITEM VV S 15;
+    ITEM ARG S 15;
+    RELAY = APPLY(FN, ARG);
+    END
+
+  PROC APPLY(FN, ARG) S 15;
+    BEGIN
+    PROC FN(VV) S 15;
+      ITEM VV S 15;
+    ITEM ARG S 15;
+    APPLY = FN(ARG);
+    END
+
+  PROC DOUBLE(VV) S 15;
+    BEGIN
+    ITEM VV S 15;
+    DOUBLE = 2 * VV;
+    END
+
+  PROC PICK(NAME) C 6;
+    BEGIN
+    PROC NAME C 6;
+      BEGIN
+      END
+    PICK = NAME;
+    END
+
+  PROC UPPER C 6;
+    UPPER = 'UPPER';
+
+  PROC LOWER C 6;
+    LOWER = 'lower';
+
+  PROC BUMPBY(HOW : TARGET);
+    BEGIN
+    PROC HOW(: BYREF XX);
+      ITEM XX S 15;
+    ITEM TARGET S 15;
+    HOW(: TARGET);
+    HOW(: TARGET);
+    END
+
+  PROC INCR(: BYREF XX);
+    BEGIN
+    ITEM XX S 15;
+    XX = XX + 1;
+    END
+
+  PROC REDUCE(TAB, FN) S 15;
+    BEGIN
+    TABLE TAB (*) S 15;
+    PROC FN(AA, BB) S 15;
+      BEGIN
+      ITEM AA S 15;
+      ITEM BB S 15;
+      END
+    ITEM BEST S 15;
+    BEST = TAB(LBOUND(TAB, 0));
+    FOR I : LBOUND(TAB, 0) BY 1 WHILE I <= UBOUND(TAB, 0);
+      BEST = FN(BEST, TAB(I));
+    REDUCE = BEST;
+    END
+
+  PROC LARGER(AA, BB) S 15;
+    BEGIN
+    ITEM AA S 15;
+    ITEM BB S 15;
+    IF AA > BB;
+      LARGER = AA;
+    ELSE
+      LARGER = BB;
+    END
+
+  PROC TRY(WHAT);
+    BEGIN
+    PROC WHAT;
+      BEGIN
+      END
+    WHAT ABORT OOPS;
+    SHOW('fine', 0);
+    RETURN;
+  OOPS:
+    SHOW('aborted', 0);
+    END
+
+  PROC QUIET;
+    TOTAL = TOTAL + 0;
+
+  PROC FAILING;
+    ABORT;
+END
+TERM

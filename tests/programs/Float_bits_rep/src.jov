@@ -1,0 +1,20 @@
+START !COMPOOL ('J73IO');
+PROGRAM TINY;
+BEGIN
+  "REP gives an item any bits and takes them back. The program stops where it uses bits that are
+   no floating value as a value."
+  ITEM BB B 64 = 4B'8000000000000000';
+  ITEM FF F 53 = 1.0;
+  ITEM GG F 53 = 2.0;
+  REP(FF) = BB;
+  PUTB(SYSOUT, REP(FF), 4, 0);
+  ENDREC(SYSOUT);
+  BB = 4B'FFF8000000000001';
+  REP(FF) = BB;
+  PUTB(SYSOUT, REP(FF), 4, 0);
+  ENDREC(SYSOUT);
+  GG = FF;
+  PUTA(SYSOUT, 'AFTER', 0);
+  ENDREC(SYSOUT);
+END
+TERM

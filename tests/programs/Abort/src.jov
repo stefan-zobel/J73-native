@@ -1,0 +1,136 @@
+START !COMPOOL ('J73IO');
+PROGRAM ABORTS;
+BEGIN
+  "ABORT statements and abort phrases (4.5, 4.10)."
+  ITEM OUT S 15 = 7;
+  ITEM COUNT S 15 = 0;
+
+  "An ABORT ends the invocations between it and the call with the abort phrase; their
+   value-result parameters are not set."
+  OUTER(1 : OUT) ABORT CAUGHT1;
+  SHOW('missed', 0);
+CAUGHT1:
+  SHOW('first', OUT);
+
+  "The same procedures again: the invocations that were ended are not active any more."
+  OUTER(0 : OUT) ABORT CAUGHT2;
+  SHOW('normal', OUT);
+CAUGHT2:
+
+  "The most recent call with an abort phrase gets the ABORT."
+  MIDDLE ABORT CAUGHT3;
+  GOTO AFTER3;
+CAUGHT3:
+  SHOW('wrong', 3);
+AFTER3:
+
+  "An ABORT in a function that an actual parameter of the call invokes."
+  SHOW('twice', TWICE(2)) ABORT CAUGHT4;
+  SHOW('twice', TWICE(5)) ABORT CAUGHT4;
+  SHOW('missed', 4);
+CAUGHT4:
+  SHOW('formula', 4);
+
+  "Recursive invocations."
+  DOWN(4) ABORT CAUGHT5;
+CAUGHT5:
+  SHOW('depth', COUNT);
+
+  "An invocation with data that LOC is applied to."
+  FRAMED(5 : OUT) ABORT CAUGHT6;
+  SHOW('missed', 6);
+CAUGHT6:
+  FRAMED(1 : OUT) ABORT CAUGHT7;
+  SHOW('framed', OUT);
+CAUGHT7:
+
+  "The statement of an abort phrase in a loop."
+  FOR I : 1 BY 1 WHILE I <= 4;
+    BEGIN
+    EVEN(I) ABORT ODD;
+    SHOW('even', I);
+    GOTO ONWARD;
+  ODD:
+    SHOW('odd', I);
+  ONWARD:
+    END
+
+  PROC SHOW(TXT, VAL);
+    BEGIN
+    ITEM TXT C 8;
+    ITEM VAL S 15;
+    PUTA(SYSOUT, TXT, 0);
+    PUTX(SYSOUT, 1);
+    PUTI(SYSOUT, VAL, 0);
+    ENDREC(SYSOUT);
+    END
+
+  PROC OUTER(HOW : RES);
+    BEGIN
+    ITEM HOW S 15;
+    ITEM RES S 15;
+    RES = 100;
+    INNER(HOW : RES);
+    RES = RES + 1;
+    END
+
+  PROC INNER(HOW : RES);
+    BEGIN
+    ITEM HOW S 15;
+    ITEM RES S 15;
+    RES = 200;
+    IF HOW = 1;
+      ABORT;
+    END
+
+  PROC MIDDLE;
+    BEGIN
+    FAIL ABORT HERE;
+    SHOW('missed', 3);
+    RETURN;
+  HERE:
+    SHOW('nearest', 3);
+    END
+
+  PROC FAIL;
+    ABORT;
+
+  PROC TWICE(NN) S 15;
+    BEGIN
+    ITEM NN S 15;
+    IF NN > 3;
+      ABORT;
+    TWICE = 2 * NN;
+    END
+
+  PROC DOWN REC (NN);
+    BEGIN
+    ITEM NN S 15;
+    COUNT = COUNT + 1;
+    IF NN = 0;
+      ABORT;
+    DOWN(NN - 1);
+    COUNT = 0;
+    END
+
+  PROC FRAMED(NN : RES);
+    BEGIN
+    ITEM NN S 15;
+    ITEM RES S 15;
+    ITEM LOCAL S 15;
+    ITEM PP P;
+    PP = LOC(LOCAL);
+    LOCAL = NN + 40;
+    IF NN > 1;
+      ABORT;
+    RES = LOCAL;
+    END
+
+  PROC EVEN(NN);
+    BEGIN
+    ITEM NN S 15;
+    IF NN MOD 2 = 1;
+      ABORT;
+    END
+END
+TERM
