@@ -220,65 +220,73 @@ of another product, such a value stops the program with the message `a fixed val
 
 ## Speed
 
-Wall-clock seconds of four programs of the corpus, the best of three runs, with the start of the
-process (and for J73-jvm of the Java virtual machine); the outputs are the same.
+All times of this section come from one measurement of J73-native 0.5.0 and J73-jvm 0.9.5 (profile
+`j73-64`, bytecode compiler): the median of five runs, GCC 16.1 and JDK 25.0.5.
+All variants of a program print the same result.
 
-| Program | `j73n compile` | `j73n compile -O` | J73-jvm, compiled |
+Four programs of the corpus, wall-clock seconds of the whole process (for J73-jvm with the start of
+the Java virtual machine, the front end and the compiler):
+
+| Program | `j73n compile` | `j73n compile -O` | J73-jvm |
 |---|---|---|---|
-| Multi-base_primes | 0.50 | 0.14 | 0.91 |
-| Kaprekar_numbers | 0.34 | 0.05 | 0.48 |
-| Sailors_coconuts_and_a_monkey_problem | 2.13 | 0.25 | 0.61 |
-| Hailstone_sequence | 0.21 | 0.03 | 0.39 |
+| Multi-base_primes | 0.40 | 0.11 | 0.80 |
+| Kaprekar_numbers | 0.32 | 0.05 | 0.47 |
+| Sailors_coconuts_and_a_monkey_problem | 1.94 | 0.25 | 0.54 |
+| Hailstone_sequence | 0.19 | 0.03 | 0.33 |
 
 The micro-benchmarks of J73-jvm (`../J73-jvm/bench/micro`, each a J73 program and an equivalent Java
-program), milliseconds, the median of three runs, JDK 25.0.5, GCC 16.1 on Windows; all variants
-print the same result. The native times are those of the whole process. For J73-jvm (profile
-`j73-64`) and Java the first time is the one the program measures itself, without the start of the
-Java virtual machine, the front end and the compiler, and the second that of the whole process.
+program), milliseconds. The native times are those of the whole process. For J73-jvm and Java the
+first time is the one the program measures itself, without the start of the Java virtual machine,
+the front end and the compiler, and the second that of the whole process.
 
 | Kernel | Size | `j73n compile` | `j73n compile -O` | J73-jvm run | J73-jvm process | Java run | Java process |
 |---|---|---|---|---|---|---|---|
-| bits | 30000000 | 6896 | 2796 | 583 | 834 | 576 | 640 |
-| bubble | 20000 | 5923 | 168 | 212 | 507 | 259 | 333 |
-| bufsum | 200000 | 769 | 78 | 138 | 494 | 35 | 107 |
-| calls | 100000000 | 2360 | 344 | 367 | 653 | 408 | 472 |
-| case | 200000000 | 1942 | 207 | 260 | 555 | 306 | 378 |
-| chars | 20000000 | 4345 | 253 | 409 | 714 | 294 | 367 |
-| collatz | 3000000 | 4892 | 612 | 708 | 1029 | 684 | 754 |
-| fib | 40 | 2783 | 607 | 436 | 735 | 351 | 425 |
-| floats | 10000000 | 899 | 376 | 269 | 590 | 195 | 268 |
-| formal | 50000000 | 1524 | 244 | 268 | 575 | 179 | 249 |
-| frames | 50000000 | 657 | 134 | 185 | 463 | 239 | 309 |
-| loops | 20000 | 5163 | 574 | 707 | 991 | 468 | 540 |
-| mandel | 1500 | 4540 | 608 | 312 | 651 | 157 | 227 |
-| matmul | 400 | 6652 | 777 | 457 | 806 | 317 | 397 |
-| output | 1000000 | 549 | 499 | 348 | 682 | 212 | 327 |
-| pointers | 2000 | 48 | 11 | 37 | 401 | 7 | 84 |
-| queens | 10 | 16 | 9 | 20 | 358 | 4 | 82 |
-| quick | 1000000 | 396 | 83 | 173 | 486 | 146 | 219 |
-| sieve | 4000000 | 468 | 42 | 93 | 423 | 66 | 148 |
+| bits | 30000000 | 6565 | 2667 | 584 | 867 | 590 | 662 |
+| bubble | 20000 | 5435 | 145 | 197 | 453 | 239 | 300 |
+| bufsum | 200000 | 763 | 61 | 121 | 391 | 27 | 90 |
+| calls | 100000000 | 2272 | 328 | 367 | 626 | 408 | 467 |
+| case | 200000000 | 1924 | 200 | 243 | 482 | 267 | 335 |
+| chars | 20000000 | 4224 | 148 | 383 | 624 | 253 | 313 |
+| collatz | 3000000 | 4632 | 599 | 683 | 936 | 628 | 689 |
+| fib | 40 | 2732 | 583 | 425 | 665 | 332 | 393 |
+| floats | 10000000 | 853 | 340 | 256 | 518 | 171 | 234 |
+| formal | 50000000 | 1484 | 228 | 264 | 564 | 172 | 236 |
+| frames | 50000000 | 688 | 134 | 173 | 431 | 237 | 304 |
+| loops | 20000 | 5224 | 605 | 701 | 938 | 472 | 534 |
+| mandel | 1500 | 4416 | 580 | 300 | 557 | 144 | 213 |
+| matmul | 400 | 6139 | 718 | 416 | 795 | 281 | 346 |
+| output | 1000000 | 476 | 529 | 313 | 603 | 165 | 266 |
+| pointers | 2000 | 47 | 12 | 28 | 339 | 7 | 79 |
+| queens | 10 | 19 | 10 | 17 | 293 | 4 | 71 |
+| quick | 1000000 | 438 | 90 | 155 | 424 | 111 | 176 |
+| sieve | 4000000 | 419 | 40 | 81 | 370 | 55 | 123 |
+| all 19 kernels |  | 48749 | 8016 | 5707 | 10875 | 4563 | 5828 |
 
-The other levels, in a separate measurement (milliseconds, the median of three runs, whole
-process; "native" is `--march native --mtune native` on an AMD Zen 3):
+The other levels (milliseconds, whole process; "native" is `--march native --mtune native`):
 
 | Kernel | `-O1` | `-Os` | `-O2` | `-O3` | `-O2` native | `-O3` native |
 |---|---|---|---|---|---|---|
-| bubble | 233 | 3568 | 148 | 149 | 253 | 244 |
-| chars | 299 | 1287 | 233 | 248 | 160 | 130 |
-| fib | 625 | 1142 | 605 | 36 | 619 | 38 |
-| formal | 271 | 378 | 238 | 183 | 229 | 217 |
-| mandel | 716 | 2352 | 687 | 588 | 601 | 565 |
-| all 19 kernels | 9457 | 22149 | 8462 | 7869 | 8432 | 8130 |
+| bubble | 192 | 3130 | 145 | 148 | 225 | 224 |
+| chars | 222 | 1067 | 148 | 118 | 148 | 122 |
+| fib | 569 | 1043 | 583 | 32 | 587 | 32 |
+| formal | 265 | 321 | 228 | 166 | 239 | 168 |
+| mandel | 645 | 2240 | 580 | 550 | 573 | 541 |
+| all 19 kernels | 8540 | 20340 | 8016 | 7343 | 8018 | 7208 |
 
 `-O3` gains much only where it inlines a recursive function (`fib`); without `fib` the sums of
 `-O2` and `-O3` are about equal. `--march native` helps some kernels and slows others. `-O2` is
 therefore the level behind `-O`.
 
-With `-O` the native program is faster than the whole J73-jvm process in every kernel but `bits`.
-Against the run time alone it is slower in `bits`, `matmul`, `mandel`, `output`, `fib` and
-`floats`:
+With `-O` the native program is faster than the whole J73-jvm process in 17 of the 19 kernels, by a
+factor of 2.7 in the geometric mean over all 19. `bits` is slower, and `mandel` is about equal.
+Against the run time alone the two are close (a factor of 1.1 in the geometric mean, although the
+native times include the start of the process); there the native program is slower in `bits`,
+`mandel`, `matmul`, `output`, `fib` and `floats`:
 
 - `bits` branches on data, and the checks on the range of the results keep GCC from conditional
   moves; the Java virtual machine has the profile of the run.
 - `mandel`, `floats` and `matmul` check every floating result against the range of its type.
-- `output` formats numbers with exact decimal arithmetic.
+- `output` formats numbers with exact decimal arithmetic, which `-O` does not make faster.
+
+Without `-O` the native program is slower than the whole J73-jvm process in most kernels, by a
+factor of 2.3 in the geometric mean.
