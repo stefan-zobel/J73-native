@@ -11,6 +11,7 @@ namespace j73::platform {
 void binaryStandardStreams();
 /// The bytes of a file, if it can be read.
 std::optional<std::string> readFile(const std::string& path);
+bool fileExists(const std::string& path);
 bool writeFile(const std::string& path, const std::string& text);
 /// The last component of a path.
 std::string fileName(const std::string& path);

@@ -44,6 +44,11 @@ std::string fileName(const std::string& path) {
     return i == std::string::npos ? path : path.substr(i + 1);
 }
 
+bool fileExists(const std::string& path) {
+    std::error_code ec;
+    return std::filesystem::is_regular_file(path, ec);
+}
+
 std::string programDirectory() {
     std::error_code ec;
 #ifdef _WIN32

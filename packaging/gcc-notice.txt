@@ -1,0 +1,33 @@
+The directory gcc holds a part of the GCC distribution "winlibs", version
+gcc-16.1.0-mingw-w64ucrt-14.0.0-r1 with the MCF thread model, built by Brecht Sanders
+(https://winlibs.com). The files are unchanged; most of the distribution is left out. J73-native
+starts this GCC as a separate program. It is not a part of J73-native and has its own licenses:
+
+  GCC 16.1.0 (gcc, cc1, collect2, lto-wrapper)       GPL-3.0.txt
+  GNU Binutils 2.46.0.20260210 (as, ld)              GPL-3.0.txt
+  libgcc, libstdc++                                  GPL-3.0.txt with GCC-runtime-exception.txt
+  MinGW-w64 14.0.0 (headers, C run-time library)     mingw-w64.txt, mingw-w64-runtime.txt
+  winpthreads (libwinpthread)                        winpthreads.txt
+  mcfgthread 2.3 (libmcfgthread)                     LGPL-3.0.txt, GPL-3.0.txt with
+                                                     GCC-runtime-exception.txt
+  GMP 6.3.0, MPFR 4.2.2, MPC 1.4.1                   LGPL-3.0.txt, GPL-3.0.txt
+  GNU libiconv 1.19, libintl of GNU gettext          LGPL-2.1.txt
+  isl 0.27                                           isl.txt
+  zstd 1.5.7                                         zstd.txt
+  zlib 1.3.2                                         zlib.txt
+
+The programs that J73-native builds contain parts of libgcc, libstdc++, mcfgthread and the MinGW-w64
+run-time library. The licenses of these parts permit that in programs under any license.
+
+The source code:
+
+  GCC                 https://ftp.gnu.org/gnu/gcc/gcc-16.1.0/
+  GNU Binutils        https://sourceware.org/git/binutils-gdb.git, https://ftp.gnu.org/gnu/binutils/
+  GMP, MPFR, MPC      https://ftp.gnu.org/gnu/gmp/, .../mpfr/, .../mpc/
+  libiconv, gettext   https://ftp.gnu.org/gnu/libiconv/, .../gettext/
+  MinGW-w64           https://github.com/mingw-w64/mingw-w64/tree/v14.0.0
+  mcfgthread          https://github.com/lhmouse/mcfgthread
+  isl                 https://libisl.sourceforge.io/
+  zstd                https://github.com/facebook/zstd/tree/v1.5.7
+  zlib                https://github.com/madler/zlib/tree/v1.3.2
+  build recipes       https://github.com/brechtsanders/winlibs_recipes

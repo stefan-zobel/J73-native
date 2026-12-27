@@ -264,9 +264,15 @@ bool deviceOption(const std::vector<std::string>& args, size_t& i, std::vector<s
     return true;
 }
 
+/// The compiler that J73_CC names; without it the GCC of the release for Windows, which lies next to
+/// the directory of j73n; without that the gcc of the search path.
 std::string defaultCompiler() {
     const char* cc = std::getenv("J73_CC");
-    return cc != nullptr && *cc != '\0' ? cc : "gcc";
+    if (cc != nullptr && *cc != '\0') {
+        return cc;
+    }
+    std::string bundled = platform::programDirectory() + "/../gcc/bin/gcc" + platform::executableSuffix();
+    return platform::fileExists(bundled) ? bundled : "gcc";
 }
 
 int compile(const std::vector<std::string>& args) {
