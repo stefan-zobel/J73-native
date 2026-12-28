@@ -2,6 +2,51 @@
 
 This file records what of J73-native exists and how it was checked.
 
+## What the back end does not translate yet
+
+No program of the corpus is rejected. The compiler rejects the following with `not yet supported`:
+
+- bit strings of more than 64 bits, also as the result of `REP`;
+- a table bound by value whose size is known only when the program runs (an actual table that is
+  itself a formal table with `*` dimensions);
+- an entry of a parallel table with more than one word per entry as an actual parameter bound by
+  reference: its words lie apart (2.1.2.2). It can be assigned and bound by value;
+- an item of a tight table as the actual parameter of an item bound by reference, if the item has
+  the size of the formal parameter and its subscript is not known at compile time: whether it
+  begins a word depends on the subscript;
+- the function result of an enclosing subroutine assigned in a nested subroutine;
+- a block bound by value or result;
+- the conversion of a bit string to a status type with a specified representation;
+- a routine of J73IO or J73BUS or a machine-specific function as an actual parameter.
+
+A fixed sum, difference or product that needs more than 63 bits is computed exactly where it is
+the operand of a conversion or is stored, and is rounded once. Elsewhere, for example as a factor
+of another product, such a value stops the program with the message `a fixed value needs more than
+63 bits; this implementation does not hold it`. A conversion of the inner formula, as in
+`(* A 15,7 *)(XX * YY) * ZZ`, avoids that.
+
+## Known differences from J73-jvm
+
+- **Addresses.** The address of a data object without an absolute address can differ from the
+  one J73-jvm gives it: static data is allocated in the order in which the translation meets it,
+  and only the invocations with data in the storage have a frame. A program that only compares
+  addresses, or takes their differences within one object, does not notice.
+- **Devices of the bus library.** A device of J73BUS is written in C, not in Java, and is named
+  when the program is translated ([`bus.md`](bus.md)). The device `MIL1553` rejects every window,
+  as it does in J73-jvm under the profile `j73-64`; the bus simulator is not part of J73-native.
+- **Storage beyond its end.** J73-jvm stops a program that reads or writes beyond the last word
+  of the storage through a table that a pointer designates; J73-native checks the pointer, not
+  the words after it.
+- **Mathematical functions and a floating power.** `SIN`, `COS`, `EXP`, `LN` and the others, and
+  `**` with a floating exponent, call the C library, where J73-jvm calls `java.lang.Math`.
+  Neither fixes the last bit of the result. The programs of the corpus print the same digits.
+- **Two errors in one formula.** Where both operands of an operator stop the program, for example
+  one with a value too small for F 24 and one with a result below the range of F 53, J73-native can
+  report the other one of the two errors than J73-jvm: C does not fix the order in which operands
+  are evaluated.
+- **Characters above 255 in a source text** count as one character each in positions, but a
+  character literal holds `?` for them.
+
 ## How the front end was checked
 
 The front end is a port of the front end of J73-jvm, file by file. `tools/compare_frontend.py`
@@ -96,29 +141,6 @@ a few percent that J73-native does not translate or that stop at the limit of 63
   through an overlay-declaration nor through items of a table entry that share bits
   (`src/sema/preset_overlaps.cpp`).
 
-## What the back end does not translate yet
-
-No program of the corpus is rejected. The compiler rejects the following with `not yet supported`:
-
-- bit strings of more than 64 bits, also as the result of `REP`;
-- a table bound by value whose size is known only when the program runs (an actual table that is
-  itself a formal table with `*` dimensions);
-- an entry of a parallel table with more than one word per entry as an actual parameter bound by
-  reference: its words lie apart (2.1.2.2). It can be assigned and bound by value;
-- an item of a tight table as the actual parameter of an item bound by reference, if the item has
-  the size of the formal parameter and its subscript is not known at compile time: whether it
-  begins a word depends on the subscript;
-- the function result of an enclosing subroutine assigned in a nested subroutine;
-- a block bound by value or result;
-- the conversion of a bit string to a status type with a specified representation;
-- a routine of J73IO or J73BUS or a machine-specific function as an actual parameter.
-
-A fixed sum, difference or product that needs more than 63 bits is computed exactly where it is
-the operand of a conversion or is stored, and is rounded once. Elsewhere, for example as a factor
-of another product, such a value stops the program with the message `a fixed value needs more than
-63 bits; this implementation does not hold it`. A conversion of the inner formula, as in
-`(* A 15,7 *)(XX * YY) * ZZ`, avoids that.
-
 ## How some constructs are translated
 
 - **Tables as arrays.** A table of which the program only uses the items, one entry at a time,
@@ -195,28 +217,6 @@ of another product, such a value stops the program with the message `a fixed val
   fills whole words; a change through the one is then seen at once through the other. Any other
   actual parameter is passed through a temporary, and an output parameter is assigned from it
   after a normal return.
-
-## Known differences from J73-jvm
-
-- **Addresses.** The address of a data object without an absolute address can differ from the
-  one J73-jvm gives it: static data is allocated in the order in which the translation meets it,
-  and only the invocations with data in the storage have a frame. A program that only compares
-  addresses, or takes their differences within one object, does not notice.
-- **Devices of the bus library.** A device of J73BUS is written in C, not in Java, and is named
-  when the program is translated ([`bus.md`](bus.md)). The device `MIL1553` rejects every window,
-  as it does in J73-jvm under the profile `j73-64`; the bus simulator is not part of J73-native.
-- **Storage beyond its end.** J73-jvm stops a program that reads or writes beyond the last word
-  of the storage through a table that a pointer designates; J73-native checks the pointer, not
-  the words after it.
-- **Mathematical functions and a floating power.** `SIN`, `COS`, `EXP`, `LN` and the others, and
-  `**` with a floating exponent, call the C library, where J73-jvm calls `java.lang.Math`.
-  Neither fixes the last bit of the result. The programs of the corpus print the same digits.
-- **Two errors in one formula.** Where both operands of an operator stop the program, for example
-  one with a value too small for F 24 and one with a result below the range of F 53, J73-native can
-  report the other one of the two errors than J73-jvm: C does not fix the order in which operands
-  are evaluated.
-- **Characters above 255 in a source text** count as one character each in positions, but a
-  character literal holds `?` for them.
 
 ## Speed
 
